@@ -1,11 +1,13 @@
 import {
   ArrowRight,
   Boxes,
+  Database,
   Download,
   Rocket,
   RotateCcw,
   Server,
   ShieldCheck,
+  UserRound,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -46,7 +48,7 @@ const startHere: { title: string; href: string; body: string; icon: LucideIcon }
   {
     title: "Install Native VM",
     href: "/docs/installation",
-    body: "The beta for macOS, Windows and Linux.",
+    body: "On macOS, Windows or Linux.",
     icon: Download,
   },
   {
@@ -72,6 +74,18 @@ const startHere: { title: string; href: string; body: string; icon: LucideIcon }
     href: "/docs/deploys",
     body: "One-click deploys from Git, health checks and rolling back.",
     icon: RotateCcw,
+  },
+  {
+    title: "Make a database",
+    href: "/docs/databases",
+    body: "PostgreSQL, MongoDB or Redis, beside the apps that use it.",
+    icon: Database,
+  },
+  {
+    title: "Account and plans",
+    href: "/docs/account-and-plans",
+    body: "Signing in, going without an account, and what each plan allows.",
+    icon: UserRound,
   },
   {
     title: "Security model",

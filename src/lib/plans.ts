@@ -11,9 +11,15 @@ export type PlanRow = {
 
 export const planRows: PlanRow[] = [
   { feature: "Servers", free: "2", pro: "Unlimited" },
-  { feature: "Apps on each server", free: "2", pro: "Unlimited" },
+  {
+    feature: "Apps on each server",
+    detail: "A database counts as an app",
+    free: "2",
+    pro: "Unlimited",
+  },
   { feature: "Scheduled jobs on each server", free: "1", pro: "Unlimited" },
   { feature: "One-click deploys and rollback", free: true, pro: true },
+  { feature: "PostgreSQL, MongoDB and Redis", free: true, pro: true },
   { feature: "Domains and free HTTPS", free: true, pro: true },
   { feature: "Environment variables and .env upload", free: true, pro: true },
   { feature: "Custom build and start commands", free: true, pro: true },
@@ -24,7 +30,7 @@ export const planRows: PlanRow[] = [
     free: false,
     pro: true,
   },
-  { feature: "Live Monitor and Uninstaller", free: false, pro: true },
+  { feature: "Live Monitor, Disk cleanup and Uninstaller", free: false, pro: true },
   {
     feature: "Files outside your apps",
     detail: "Home folder, logs and web server settings",

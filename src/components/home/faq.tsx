@@ -6,24 +6,29 @@ import { site } from "@/lib/site";
 
 const questions: { q: string; a: React.ReactNode }[] = [
   {
-    q: "Is Native VM in beta?",
-    a: (
-      <>
-        Yes. The whole app is in beta, on macOS, Windows and Linux. It&apos;s in active
-        development, so expect regular updates and the occasional rough edge. The app tells you
-        when a new version is out. When you find a rough edge, write to{" "}
-        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
-      </>
-    ),
-  },
-  {
     q: "Does Native VM collect my credentials or data?",
     a: (
       <>
         No. Your SSH keys, server passwords and Git tokens stay on your computer, encrypted by the
-        app. Native VM connects straight to your servers. Otherwise it goes online
-        only to check your plan and to see whether a newer version is out, and neither carries
-        anything about your servers.
+        app. Native VM connects straight to your servers. Otherwise it goes online only for your
+        Native VM account, if you use one, and to see whether a newer version is out, and neither
+        carries anything about your servers.
+      </>
+    ),
+  },
+  {
+    q: "Do I need an account?",
+    a: (
+      <>
+        Not to try it. Choose <strong>Sign in later</strong> and Native VM manages one server, with
+        one app on it. A free account raises that to two servers with two apps on each. Make one
+        in the app, or on{" "}
+        <a href={site.account.register} target="_blank" rel="noopener noreferrer">
+          toolxbd.com
+        </a>
+        . Once you&apos;re signed in, the app checks your plan each time it starts, so it needs an
+        internet connection then. Your servers, keys and apps are never sent to the account
+        service.
       </>
     ),
   },
@@ -35,6 +40,17 @@ const questions: { q: string; a: React.ReactNode }[] = [
         <strong>Deploy</strong>: Native VM fetches the newest commit on your branch, builds it,
         checks it&apos;s running and switches over. If the new version doesn&apos;t start, the previous one
         keeps serving, and any earlier release is one click away.
+      </>
+    ),
+  },
+  {
+    q: "Can it run my database too?",
+    a: (
+      <>
+        Yes: PostgreSQL, MongoDB and Redis, made on your own server in a few clicks. A database is
+        private to its server, so nothing on the internet can reach it. Your apps there connect to
+        it, and so can the tools on your computer, through Native VM. Back it up when you like,
+        and put a backup back on the same server or another one.
       </>
     ),
   },
@@ -69,21 +85,18 @@ const questions: { q: string; a: React.ReactNode }[] = [
     q: "Does the app have to stay open?",
     a: (
       <>
-        No. Your apps keep running, and their certificates keep renewing, on the server, whether
-        Native VM is open or not.
+        No. Your apps and databases keep running, and your certificates keep renewing, on the
+        server, whether Native VM is open or not.
       </>
     ),
   },
   {
-    q: "Do I need an account?",
+    q: "How do I get new versions?",
     a: (
       <>
-        Yes, a free one from{" "}
-        <a href={site.account.register} target="_blank" rel="noopener noreferrer">
-          toolxbd.com
-        </a>
-        . The app checks your plan when it starts, so it needs an internet connection then. Your
-        servers, keys and apps are never sent to the account service.
+        The app tells you when one is out and opens its download. Install it over the one you have:
+        your servers, settings and saved passwords stay. Questions about a version? Write to{" "}
+        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
       </>
     ),
   },

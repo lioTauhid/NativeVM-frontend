@@ -127,10 +127,20 @@ Each server in the Servers window has a **⋯** menu to edit or remove it. When 
 password or passphrase blank to keep the saved one. Choosing a different key file forgets the old
 passphrase rather than pairing it with the new key.
 
-Removing a server deletes its saved password or passphrase too, wherever it was kept. Nothing on the
-server changes.
+Removing a server deletes its saved password or passphrase from this computer, and the passwords of the
+databases made on it. Nothing on the server changes: its apps and databases go on running.
+
+## Disconnecting
+
+**Disconnect**, in the top bar, ends the connection to that window's server and brings back the list of
+servers in the same window. Other servers stay connected, and your apps don't notice.
+
+If something would stop, Native VM lists it and asks first: open terminals, running deploys, uploads and
+downloads, and [tunnels to databases](/docs/database-connections#from-your-computer). A database being made
+and a delete in the file manager are listed too, but the server finishes those by itself.
 
 <Callout type="pro">
-  The Free plan connects **two servers**. Hosts imported past the limit are skipped, with a message
-  saying why. See [Account and plans](/docs/account-and-plans).
+  The Free plan connects **two servers**, and Native VM without an account connects **one**. Hosts
+  imported past the limit are skipped, with a message saying why. See
+  [Account and plans](/docs/account-and-plans#plans).
 </Callout>

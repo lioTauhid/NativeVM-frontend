@@ -22,6 +22,12 @@ Saving shows a diff first. Secret-looking values stay masked, and a replaced one
 *(changed)*, so even a masked diff shows that a secret moved. Only the lines that changed are
 touched, so the file's comments and order survive.
 
+<Callout type="tip">
+  For a database Native VM made, there's nothing to type: **Connect an app** on the database's page puts
+  its address and password here. See [Connecting to a
+  database](/docs/database-connections#from-an-app-on-the-server).
+</Callout>
+
 ## After saving: restart or redeploy
 
 A saved environment isn't in use yet. Native VM asks what the app needs:
@@ -32,7 +38,7 @@ A saved environment isn't in use yet. Native VM asks what the app needs:
   restart changes those.
 - **Later** leaves the running app as it is.
 
-Go, .NET and Java apps only ever need a restart: none of them writes the environment into what it
+Go, Rust, .NET and Java apps only ever need a restart: none of them writes the environment into what it
 builds. A stopped app isn't started for you, and an app not yet deployed uses the file on its first
 deploy.
 

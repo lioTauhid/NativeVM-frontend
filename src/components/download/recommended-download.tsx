@@ -14,20 +14,16 @@ import { useVisitorOs } from "@/lib/use-visitor-os";
 export function RecommendedDownload({
   platforms,
   version,
-  channel,
 }: {
   platforms: Platform[];
   version: string;
-  channel: string;
 }) {
   const os = useVisitorOs();
   return (
     <div className="border border-white/15 bg-white/[0.04] p-6 backdrop-blur sm:p-7">
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-lg font-bold">Choose your system</p>
-        <p className="text-[13px] text-white/50">
-          {channel} · {version}
-        </p>
+        <p className="text-[13px] text-white/50">Version {version}</p>
       </div>
       <ul className="mt-5 space-y-3">
         {desktopSystems.map((system) => {

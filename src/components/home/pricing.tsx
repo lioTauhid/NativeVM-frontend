@@ -81,7 +81,7 @@ export function Pricing() {
       <Container>
         <SectionIntro kicker="Plans" title="Start free. Go Pro when the fleet grows." align="center">
           <p>
-            Every plan includes one-click deploys, free HTTPS and the same security: your
+            Every plan includes one-click deploys, databases, free HTTPS and the same security: your
             credentials stay on your computer either way. Pro lifts every limit and unlocks Advanced
             mode.
           </p>
@@ -101,7 +101,7 @@ export function Pricing() {
             name="Pro"
             plan="pro"
             dark
-            blurb="For production fleets: unlimited servers, apps and scheduled jobs, every service on the server, and private repositories."
+            blurb="For production fleets: unlimited servers, apps, databases and scheduled jobs, every service on the server, and private repositories."
           >
             <ButtonLink href={site.account.upgrade} external className="w-full">
               Upgrade to Pro <ArrowUpRight aria-hidden />
@@ -109,7 +109,8 @@ export function Pricing() {
           </Plan>
         </div>
         <p className="reveal mx-auto mt-8 max-w-2xl text-center text-sm text-neutral-600">
-          Plans are bought and managed in your account on toolxbd.com. Your apps keep running
+          Just looking? Native VM opens without an account too, for one server with one app on it.
+          Plans are bought and managed in your account on toolxbd.com, and your apps keep running
           whatever plan you&apos;re on.
         </p>
       </Container>

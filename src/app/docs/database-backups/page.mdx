@@ -1,0 +1,98 @@
+export const metadata = {
+  title: "Database backups",
+  description:
+    "Back up a PostgreSQL, MongoDB or Redis database, save the backup to your computer, restore it, or take it to another server.",
+};
+
+<p className="kicker">Databases</p>
+
+# Database backups
+
+<div className="lead">
+  Back a database up when you like, save the backup to your computer, and put it back: in the same
+  database, in a new one, or on another server.
+</div>
+
+<Callout type="warning">
+  Backups are taken when you ask, not on a schedule. They're kept on the same server as the database, so
+  they're lost with it: save one to your computer now and then.
+</Callout>
+
+## Back up now
+
+Choose **Back up now** on the database's page, or the file icon in its row on the Databases page. The
+database goes on being used meanwhile. Native VM also takes one before it removes a database or restores
+over it, unless you turn that off.
+
+They're in `/var/backups/nativevm/databases/<name>/`, where only root can read them, in each database's own
+format:
+
+| Database | File | What else reads it |
+|---|---|---|
+| PostgreSQL | `.dump` | `pg_restore` |
+| MongoDB | `.archive.gz` | `mongorestore --gzip --archive=<file>` |
+| Redis | `.rdb` | Redis, as its `dump.rdb` |
+
+- A backup stops rather than leave the server less than 512 MB of free disk.
+- Backups stay when their database is removed, until you delete them.
+- A MongoDB database that [shares its MongoDB](/docs/databases#of-its-own-or-together-with-another) with others
+  is read one collection at a time. If it's written to meanwhile, its collections may not agree with each
+  other. One that runs on its own is backed up as of a single moment: add `--oplogReplay` to
+  `mongorestore` for that one.
+
+## Save one to your computer
+
+**Save it to this computer**, the download icon beside a backup, asks where to put the file. Keep it as
+carefully as the database: everything in the database is in it.
+
+## Upload one
+
+**Upload a backup** sends one from your computer to the server:
+
+- **On a database's page**, it's kept with that database's backups, ready to restore there.
+- **On the Databases page**, it's kept under the name of the database it came from. If the server has no
+  database of that name, it's listed at the end of the page, ready to
+  [make one](#bring-back-a-removed-database).
+
+It doesn't have to be one of Native VM's. These work too:
+
+- PostgreSQL: a file from `pg_dump --format=custom`
+- MongoDB: a file from `mongodump --archive --gzip`, of one database
+- Redis: a `dump.rdb`
+
+What a file is gets read from its contents, not its name. Other kinds are refused, and the message says how
+to make one that works.
+
+## Restore one
+
+Choose **Restore this backup** beside it. Native VM says what will happen first: everything in the database
+is replaced with what's in the backup, and anything written since is gone. **Back it up first** is on, and
+if that fails, nothing is restored.
+
+A backup goes into the version it's from, or a newer one. The database's user and password stay as they are.
+
+| Database | While it's restored | If it fails |
+|---|---|---|
+| PostgreSQL | The backup goes into a second database, and the two trade places at the end. Apps use the old one until then, and lose their connections once. | Nothing has changed |
+| MongoDB | Apps can't use it until the backup is in place. | The backup taken just before is put back. Without one, nobody is let in until a backup has been restored |
+| Redis | The backup is checked first, while Redis goes on. Then Redis restarts with it: seconds, for most. | It goes back to what it had. A cache starts empty |
+
+PostgreSQL and Redis need room on the disk for both copies meanwhile. A Redis backup that needs more
+memory than the database may take is refused: [raise its limit](/docs/databases#what-a-redis-is-for) first.
+
+If something in the backup couldn't be put back, such as permissions for a user who isn't on this server,
+the database's page says what.
+
+## Bring back a removed database
+
+The backups of a database that isn't on the server any more are listed at the end of the Databases page.
+Restoring one makes the database again, with everything in the backup and a **new password**, so connect its
+apps again afterwards. It counts towards [your plan's limit](/docs/account-and-plans#plans), like any new
+database.
+
+## Move a database to another server
+
+1. On the old server, choose **Back up now**, then save the backup to your computer.
+2. Open the new server and choose **Upload a backup** on its Databases page.
+3. Restore it there, which makes the database.
+4. [Connect the apps](/docs/database-connections) on the new server to it.

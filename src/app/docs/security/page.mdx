@@ -1,7 +1,7 @@
 export const metadata = {
   title: "Security model",
   description:
-    "How Native VM protects servers it holds root on: agentless design, pinned host keys, encrypted secrets, no shell strings, diffs, snapshots and atomic writes.",
+    "How Native VM protects servers it holds root on: agentless design, pinned host keys, encrypted secrets, private databases, no shell strings, diffs, snapshots and atomic writes.",
 };
 
 <p className="kicker">Reference</p>
@@ -33,6 +33,10 @@ wire, a Python string on the server, never parsed by a shell. A file called `$(w
 under exactly that name. Where a command is unavoidable, it's an argument list with every value
 quoted, and runs with `LC_ALL=C`, so output is the same in every locale.
 
+It holds in the other direction too: a file name that comes from a server is never taken for a path on
+your computer, so a download can't leave the folder you chose. See
+[Transfers](/docs/files#transfers).
+
 Native VM reads machine-readable interfaces, such as `/proc`, `systemctl show` and the journal's JSON,
 and never scrapes output written for people, whose format drifts between versions.
 
@@ -48,7 +52,8 @@ has pinned, so a stranger can't turn a mismatch into a softer "new key type" que
 - Sealed with **AES-256-GCM** and kept on your computer only, with a key made from a part built into
   the app and a part only this computer has. No master password, and the system keychain isn't
   used. See [Credentials](/docs/credentials).
-- **Never** written in plaintext, never logged, never in the inventory of servers.
+- **Never** written in plaintext, never logged, never in the inventory of servers. The one exception is a
+  database's password, which goes in the `.env` of an app you connect to it.
 - **Never on a command line**, where `ps` shows it to every user. Secrets travel on standard input or
   in the environment.
 - **Key files are never copied**: Native VM keeps their path and reads them when it connects.
@@ -59,7 +64,8 @@ has pinned, so a stranger can't turn a mismatch into a softer "new key type" que
 
 - **Every change is shown before it's made.** Changes to nginx sites, unit files, an app's
   environment, cron jobs and config files are shown as a diff; creating or editing an app ends on a
-  review that says each change in a sentence. Nothing is sent until you confirm.
+  review that says each change in a sentence, and making a database lists what it does on the server.
+  Nothing is sent until you confirm.
 - **The server is the source of truth.** Native VM re-reads before every edit and refuses to write if
   the file's checksum moved since you were shown it, with a diff of the change. There's no button to
   force it.
@@ -75,18 +81,40 @@ has pinned, so a stranger can't turn a mismatch into a softer "new key type" que
 Each app runs as its own unprivileged account, `app-<name>`. Its `.env` is readable only by that
 account, so an app that's broken into can't read another app's secrets. Its unit file holds no secret.
 
+## Databases are private to their server
+
+- **Nothing outside the server reaches one.** A database listens on the loopback address alone, no
+  firewall port is opened for it, and it always asks for a password. Your computer connects through a
+  tunnel inside the SSH connection, on a port only your computer can use.
+- **The password is made on your computer**, from 192 random bits, and kept encrypted there. PostgreSQL and
+  Redis are given only what they need to check it, never the password itself. MongoDB takes nothing
+  else, so it's sent that once, over SSH. It's in no command line and no log, and on the server's disk only
+  in the `.env` of an app you connect.
+- **MongoDB's administrator key stays on the server.** It's made there, only root and MongoDB's own account
+  can read it, and it's the one secret Native VM makes that isn't kept on your computer.
+- **A backup is treated as somebody else's work.** It may come from another server, so a PostgreSQL
+  restore runs with only the rights the database's own user has, never the administrator's, and a Redis
+  backup is checked to its end before Redis starts on it.
+- **Packages are checked against keys inside Native VM**, not keys fetched over the network. See
+  [What gets installed](/docs/databases#what-gets-installed).
+
 ## The network
 
 Native VM talks to the internet in two places, both over HTTPS with certificates verified and never
 relaxed:
 
-- **The account service**, when you sign in and when the app starts, to check your plan.
-- **The update check**, once each time the app starts, after you sign in, and whenever you open
-  **About Native VM**. It asks for the newest release, and nothing else.
+- **The account service**, when you make an account, when you sign in, and when the app starts signed
+  in, to check your plan. If you choose **Sign in later**, nothing is sent to it.
+- **The update check**, once each time the app starts, as the Servers window opens, and whenever you open
+  **About Native VM**. It asks for the newest release, and nothing else. A copy from the Microsoft Store
+  leaves this to the Store.
 
 Neither carries anything about your servers. What the update check gets back is treated as
 untrusted: a version it can't read counts as a failed check, and the only page it will open is a
 release page of Native VM's own.
+
+Your **server** goes online itself, for what you ask of it: your Git host, the sources of the packages
+and runtimes your apps and databases need, and Let's Encrypt.
 
 ## A product boundary, not a security one
 

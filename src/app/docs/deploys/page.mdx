@@ -44,8 +44,8 @@ costs disk space and never downtime.
 
 You watch it on the app's **Deploys** tab, step by step: *Prepare the runtime*, *Fetch the code*,
 *Prepare the release*, *Install and build*, *Switch to the new release*, *Start and check it is up*.
-The output streams beside the steps, as it happens. Code that arrives built, a Go binary or a .NET or
-Java build, shows *Check the build* in place of *Install and build*; a Spring Boot or ASP.NET Core
+The output streams beside the steps, as it happens. Code that arrives built, a Go or Rust binary or a
+.NET or Java build, shows *Check the build* in place of *Install and build*; a Spring Boot or ASP.NET Core
 project is [built on the server](/docs/frameworks#built-on-the-server) in that step.
 
 ### Up means answering
@@ -71,6 +71,11 @@ Node.js build installs dev dependencies first, because build tools usually live 
 on your computer again, with the settings the app was made with. It's the same button for the
 second deploy as for the hundredth. An app created last week, in another session or on another
 laptop, deploys the same: the app records what it is beside itself on the server.
+
+The same button is beside every app on the **Overview**, **Apps** and **Services** pages. It starts at once,
+and you stay where you are, so you can deploy several apps one after another. The list says which are
+**Deploying…** and, on the Overview and Apps pages, whose last deploy failed. In Services, an app's
+Restart, Stop and Edit wait until its deploy is over.
 
 If an app's first launch failed before the app was created, there's nothing to deploy yet: the
 button says **Try again**, and runs that launch again.
@@ -159,7 +164,7 @@ the disk doesn't fill with `node_modules`. The current release is never pruned.
 | Your code, per release | `/srv/<app>/releases/<time>-<id>/` |
 | The release that runs | `/srv/<app>/current` |
 | The app's environment | `/srv/<app>/shared/.env`, readable only by the app |
-| npm and uv caches | `/srv/<app>/shared/.cache` |
+| npm and uv caches, which [Disk cleanup](/docs/disk-cleanup) can clear | `/srv/<app>/shared/.cache` |
 | The app's runtime | `/opt/nativevm/runtimes` |
 | The service | `/etc/systemd/system/<app>.service` |
 

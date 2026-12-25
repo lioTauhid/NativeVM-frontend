@@ -1,7 +1,7 @@
 export const metadata = {
   title: "Troubleshooting",
   description:
-    "Fixes for the problems you're most likely to meet: signing in, saved passwords, sudo, host keys, unsupported systems, DNS, preview ports, failed deploys, Java and .NET builds, macOS, Linux and plans.",
+    "Fixes for the problems you're most likely to meet: signing in, saved passwords, sudo, host keys, unsupported systems, DNS, preview ports, failed deploys, Java and .NET builds, databases, macOS, Linux and plans.",
 };
 
 <p className="kicker">Reference</p>
@@ -15,12 +15,20 @@ export const metadata = {
 
 ## Signing in and starting
 
-### "Checking your access" fails
+### "Could not check your access"
 
-Native VM checks your plan with your Native VM account each time it starts, and needs the internet to
-do it. If the account service doesn't answer, times out, or presents a certificate your computer
-doesn't trust, a dialog says why and offers **Try again** or **Quit**. Your session is kept, so
-nothing needs re-entering once you're back online.
+Signed in, Native VM checks your plan each time it starts, and needs the internet to do it. If the account
+service doesn't answer, times out, or presents a certificate your computer doesn't trust, a dialog says
+why and offers **Try again**, **Sign in later** or **Quit**. Your session is kept, so nothing needs
+re-entering once you're back online.
+
+**Sign in later** opens your first server meanwhile, as [without an
+account](/docs/account-and-plans#trying-it-without-an-account).
+
+### The code for a new account doesn't come
+
+Look in your spam or junk folder first: verification emails sometimes land there. **Send a new one** sends
+another code, and **Start over** goes back to the form if the email was mistyped.
 
 ### "Your session has ended"
 
@@ -29,10 +37,11 @@ your email is already filled in.
 
 ### Signing in keeps failing
 
-Under what went wrong, the sign-in window offers **Keeps happening? Get the latest version**, and so
-does the **Try again / Quit** dialog. An older version may no longer match the account service, and
-Native VM only looks for updates once you're signed in, so this link is how an old copy finds a new
-one. It opens the releases page in your browser and sends nothing itself.
+Under what went wrong, the account window offers **Keeps happening? Get the latest version**, and so
+does the dialog with **Try again**. An older version may no longer match the account service, and Native
+VM only looks for updates once the Servers window opens, so this link is how an old copy finds a new one.
+It opens the releases page in your browser, or the Store's updates for a copy from the Microsoft Store,
+and sends nothing itself.
 
 ### macOS won't open the app
 
@@ -149,11 +158,15 @@ The app's repository is private and this computer doesn't have its token, for ex
 laptop. Enter it once and choose **Save and deploy**. If the host refused a saved token, choose
 **Update token** in the Deploys tab's Repository section.
 
-### A Go, .NET or Java build is refused
+### A Go, Rust, .NET or Java build is refused
 
 Native VM reads the build before sending it. A binary for macOS or Windows, or for another processor,
-is named with what to build instead, such as `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build` or
+is named with what to build instead, such as `GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build`,
+`cargo build --release --target x86_64-unknown-linux-musl` or
 `dotnet publish -r linux-x64 --self-contained`.
+
+A Rust binary built on a newer Linux than the server's may need a newer glibc than it has. The musl target
+above needs none.
 
 ### A Spring Boot or ASP.NET Core project won't build on the server
 
@@ -170,13 +183,54 @@ says it:
 A build that fails on the server changes nothing: the release is removed and the previous one keeps
 serving. Builds want memory, so on a server with under 1 GB a build may fail for want of it.
 
+## Databases
+
+### MongoDB can't be made on this server
+
+The form says why. Most often the processor has no AVX, or the provider hides it from its servers: ask
+yours whether another kind of server has it. MongoDB also has no packages for Debian 12 on ARM. PostgreSQL
+and Redis run on either.
+
+### Redis can't be installed
+
+Redis has signed its packages with a new key since December 2026. A server that had Redis's repository from
+before goes by the old one, so apt refuses the packages. Native VM names the file to remove; it adds the
+repository again with the new key.
+
+### An app can't connect to its database
+
+- **After a new password**, the old one stops at once. [Connect the app
+  again](/docs/database-connections#from-an-app-on-the-server) to give it the new one.
+- **After connecting it**, the app has to restart, or be redeployed, before it reads its `.env`.
+- **From another server**, it can't: an app has to be on the same server as its database.
+
+### There's no password for a database
+
+It was made from another computer, or its server was removed from the list and added again. The password
+was only ever on that computer, so choose **Set a new password**, then connect its apps again.
+
+### A database says "Not restored"
+
+Restoring a MongoDB backup was cut short, by a power cut say, and nobody is let in while only part of it
+may be there. Restore any of its [backups](/docs/database-backups#restore-one) to open it again.
+
+### A backup or a restore stops for lack of disk
+
+Both stop rather than leave the server less than 512 MB. Delete backups you've saved to your computer, or
+see what else can go with [Disk cleanup](/docs/disk-cleanup).
+
 ## Plans
 
 ### "Upgrade to Pro" appears
 
-The Free plan allows two servers, two new apps per server and one cron job per server, without
+The Free plan allows two servers, two apps on each, databases included, and one cron job on each, without
 Advanced mode. Upgrade on toolxbd.com, then choose **Check my plan again** from the account menu.
-See [Account and plans](/docs/account-and-plans).
+See [Account and plans](/docs/account-and-plans#plans).
+
+### Native VM asks you to sign in for more
+
+Without an account, it manages one server with one app or database on it. Choose **Create an account** or
+**Sign in** right there: a free account doubles both, and what you have open stays open.
 
 ## Still stuck?
 

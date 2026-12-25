@@ -65,12 +65,12 @@ export function Deploys() {
               {/* The real Deploy button, in the app page's header (measured on app-deploys.png). */}
               <span
                 aria-hidden
-                className="animate-nudge absolute top-[15%] left-[86.5%] h-[4.4%] w-[7.6%] outline-2 outline-offset-2 outline-accent-400"
+                className="animate-nudge absolute top-[15%] left-[86.5%] h-[4.5%] w-[7.6%] outline-2 outline-offset-2 outline-accent-400"
               />
             </WindowFrame>
             <p className="mt-3 text-sm text-white/55">
-              In the app: Deploy sits in every app&apos;s header, and the Deploys tab keeps the
-              releases you can roll back to.
+              In the app: Deploy sits beside every app, on its own page and in every list, and the
+              Deploys tab keeps the releases you can roll back to.
             </p>
           </div>
         </div>

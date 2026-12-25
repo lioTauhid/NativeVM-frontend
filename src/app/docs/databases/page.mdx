@@ -1,0 +1,166 @@
+export const metadata = {
+  title: "Making a database",
+  description:
+    "Make a PostgreSQL, MongoDB or Redis database on your own server: which one to choose, what gets installed, and how to run, update and remove it.",
+};
+
+<p className="kicker">Databases</p>
+
+# Making a database
+
+<div className="lead">
+  The Databases page makes PostgreSQL, MongoDB and Redis databases on your server and looks after
+  them. Each is private to its server: the apps there connect to it directly, and your computer
+  connects through a tunnel.
+</div>
+
+<Screenshot name="databases" caption="Every database on the server, with its size, memory and last backup." />
+
+The page works the same in easy and Advanced mode, on every plan. A database counts as an app towards
+[your plan's limit](/docs/account-and-plans#plans) on that server.
+
+## Which one to choose
+
+| Type | What it's for |
+|---|---|
+| **PostgreSQL** | Data in tables, asked for in SQL. It's what most frameworks expect, so if you're not sure, choose this one. |
+| **MongoDB** | Data as documents, shaped like JSON, for an app written for it, with Mongoose for example. |
+| **Redis** | Small things kept in memory so they're there at once: a cache, sessions, or a queue of jobs for BullMQ or Celery. It goes beside your app's database, not in its place. |
+
+### Versions
+
+| Version | Supported until | Choose it when |
+|---|---|---|
+| PostgreSQL&nbsp;18 | November&nbsp;2030 | Recommended |
+| PostgreSQL&nbsp;19 | November&nbsp;2031 | You want the newest, out since November 2026 |
+| PostgreSQL&nbsp;17 | November&nbsp;2029 | Your app isn't ready for 18 |
+| MongoDB&nbsp;8.0 | October&nbsp;2029 | Recommended |
+| MongoDB&nbsp;9.0 | October&nbsp;2031 | You want the newest. An app that uses Mongoose needs Mongoose 9.10 or later |
+| Redis&nbsp;8.2 | September&nbsp;2030 | It's the one version offered |
+
+## Making one
+
+<Steps>
+
+### Open the form
+
+Choose **New database** on the Databases page. PostgreSQL, MongoDB and Redis are also in the last row
+of the New app wizard, and open the same form.
+
+### Fill it in
+
+Choose the **Type** and the **Version**, and give it a **Name**: 2 to 32 lowercase letters, digits and
+underscores, starting with a letter. The database's user gets the same name.
+
+**Runs in** appears when the server already has a database of that type, and Redis has two questions of
+its own. Both are explained below.
+
+### Read what it does, then create it
+
+**What this does on the server** lists every step. **Create database** opens the database's page, which
+follows the work. The first of its type takes a few minutes, because its packages are downloaded
+first.
+
+</Steps>
+
+Next, [connect an app to it](/docs/database-connections).
+
+### Of its own, or together with another
+
+By default a database runs on a PostgreSQL or a MongoDB **of its own**, with its own memory, log and
+version, and it restarts alone.
+
+Put it **together with** one that's already running and the two share that. It takes less memory, which
+helps on a small server, but they stop, restart and update together. A Redis is always on its own.
+
+### What a Redis is for
+
+- **Queues and sessions** is for what must not be lost: jobs, sessions, carts. Each change is written to
+  the disk within a second, so it's there again after a restart. When its memory is full, your app gets
+  an error.
+- **Cache** is for copies of what your app can work out again. It's kept in memory alone, so a restart
+  empties it, and when it's full, what was used longest ago goes by itself.
+
+**Memory for its data** is the most it can hold, up to half of the server's memory, because Redis can need
+as much again while it writes its data out. Raise or lower it later with **Change the limit** on its page:
+that takes effect at once, with no restart.
+
+### What MongoDB needs
+
+MongoDB doesn't run on every server. Native VM checks before it installs anything, and the form says so
+as soon as you choose it.
+
+- **The processor** has to have AVX, or ARMv8.2-A on ARM.
+- **Debian 12 on ARM** has no MongoDB packages.
+- **A server has one version of it**, 8.0 or 9.0. Once one is there, the form offers only that one, and
+  Native VM doesn't move a server from one to the other.
+- **Memory:** an empty one takes about 210 MB, and its cache grows to at most a quarter of the server's.
+  The first download is over 100 MB.
+
+Each runs as a replica set of one member, so transactions and change streams work.
+
+## What gets installed
+
+The packages are each project's own, from `apt.postgresql.org`, `repo.mongodb.org` and `packages.redis.io`,
+because Ubuntu and Debian carry one older PostgreSQL and Redis each and no MongoDB. The keys that prove
+they're genuine come with Native VM rather than from the network.
+
+Each database runs as an ordinary service. For one called `shop_db`:
+
+| Type | Service |
+|---|---|
+| PostgreSQL 18 | `postgresql@18-shop_db.service` |
+| MongoDB | `nativevm-mongodb@shop_db.service` |
+| Redis | `nativevm-redis@shop_db.service` |
+
+It listens on the server's own loopback address, always asks for a password, and opens no firewall port.
+A PostgreSQL, MongoDB or Redis you installed yourself is left alone. See
+[What's on your server](/docs/server-layout) for where the data is.
+
+## Looking after it
+
+<Screenshot name="database" caption="One database's page: what it's doing, how to connect to it, and its backups." />
+
+Choose a database to open its page. It has its size, memory, open connections and last backup, **Stop**,
+**Start** and **Restart**, how to [connect to it](/docs/database-connections) and its
+[backups](/docs/database-backups). **Show the log** reads what the database itself reports.
+
+A database is **Running**, **Stopped** or **Failed**, like any service, or one of these:
+
+| Status | What it means |
+|---|---|
+| **Being made**, **Not made** | Native VM is making it, or couldn't: what was done is undone, and its page says why, with **Try again**. |
+| **Not finished** | Making it was cut short, by a power cut say. Remove it, then make it again. |
+| **Not restored** | Restoring a MongoDB backup was cut short. Nobody is let in until a backup has been restored. |
+| **Missing** | Something else removed what it runs on. |
+
+One that needs you is at the top of the [Overview](/docs/overview#needs-attention) too.
+
+## Updates
+
+The server's automatic updates leave these packages alone, so nothing else installs their security fixes.
+**Check for updates** now and then. When there is one, **Update** names the databases it restarts, and the
+caches that empties, before it starts.
+
+An update is the newest release of the version you have, such as 18.6 to 18.7. To move to a newer version,
+make a database in it, then [upload a backup](/docs/database-backups#upload-one) of the old one to it.
+
+## Removing one
+
+The bin on a database's page lists what goes: the database and its user, and the PostgreSQL, MongoDB or
+Redis it ran on unless another database is in it. **Back it up first** is on, and if that backup fails,
+nothing is removed. Type the database's name and choose **Remove database**.
+
+Its backups stay on the server until you delete them, and the database can be
+[made again from one](/docs/database-backups#bring-back-a-removed-database).
+
+<Callout type="warning">
+  An app that was connected still has the old address in its `.env`. Connect it to another database, or
+  take that line out on its [Environment tab](/docs/environment).
+</Callout>
+
+## If the connection drops
+
+Making, updating, backing up, restoring and removing a database all finish on the server, even if the
+connection drops or you close Native VM: packages stopped halfway would have to be repaired by hand. A
+server does one of these at a time, and the next waits and says what for.

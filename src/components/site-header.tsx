@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Wordmark } from "@/components/logo";
 import { MobileMenu } from "@/components/mobile-menu";
-import { ButtonLink, Pill } from "@/components/ui";
+import { ButtonLink } from "@/components/ui";
 import { mainNav } from "@/lib/site";
 
 /** The app bar: ink, like the desktop app's, and translucent over the page. */
@@ -11,12 +11,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-ink/95 backdrop-blur-xl supports-[backdrop-filter]:bg-ink/[0.93]">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-8 px-5 sm:px-8">
-        <div className="flex shrink-0 items-center gap-2.5">
-          <Link href="/" aria-label="Native VM home">
-            <Wordmark />
-          </Link>
-          <Pill tone="beta">Beta</Pill>
-        </div>
+        <Link href="/" aria-label="Native VM home" className="shrink-0">
+          <Wordmark />
+        </Link>
         <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
           {mainNav.map((item) => (
             <Link
@@ -29,7 +26,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          {/* On a phone the menu carries Download: there's no room beside the beta label. */}
+          {/* On a phone the menu carries Download. */}
           <div className="hidden sm:block">
             <ButtonLink href="/download" size="sm">
               <Download aria-hidden /> Download

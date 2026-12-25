@@ -9,11 +9,11 @@ export const metadata = {
 
 <div className="lead">
   Native VM is one desktop app. Download it for your system, install it like any other app, and
-  sign in with your Native VM account.
+  open it.
 </div>
 
-Get the files from the [Download](/download) page. Native VM is in **beta**, for **macOS on Apple
-silicon**, **Windows** and **Linux**; an Intel Mac build is on the way.
+Get the files from the [Download](/download) page. Native VM runs on **macOS on Apple silicon**,
+**Windows** and **Linux**; an Intel Mac build is on the way.
 
 ## macOS
 
@@ -26,14 +26,14 @@ beside it.
 
 ### Open Native VM
 
-Open it from Applications. The beta isn't notarized by Apple yet, so macOS may say it
+Open it from Applications. Native VM isn't notarized by Apple yet, so macOS may say it
 can't check the app for malicious software. Open **System Settings → Privacy & Security**, scroll to
 the message about Native VM, and choose **Open Anyway**. You only do this once.
 
-### Sign in
+### Sign in, or do it later
 
-Native VM opens on its sign-in window. Sign in with your Native VM account, or choose
-**Create an account**. See [Account and plans](/docs/account-and-plans).
+Sign in with your Native VM account, or choose **Create an account** to make one right there. To look
+around first, choose **Sign in later**. See [Account and plans](/docs/account-and-plans).
 
 </Steps>
 
@@ -44,12 +44,13 @@ of the app failing to start.
 
 Native VM runs on **Windows 10 or 11, 64-bit**.
 
-- Run <ReleaseFile name="installer" />. It installs for your user with no administrator
-  prompt; the installer also offers to install for all users.
+- Run <ReleaseFile name="installer" /> and accept the licence agreement. It installs for your user
+  with no administrator prompt; the installer also offers to install for all users.
 - Or, when the Download page offers the portable `.zip`, unzip it anywhere and run
   `Native VM.exe`.
+- Or get **Native VM** from the **Microsoft Store**. It's the same app, and the Store keeps it up to date.
 
-Then sign in with your Native VM account, or choose **Create an account**.
+Then sign in, choose **Create an account**, or choose **Sign in later** to look around first.
 
 ## Linux
 
@@ -58,16 +59,17 @@ Native VM runs on **Ubuntu 22.04 or 24.04, or Debian 12**, on x64.
 <AptInstall />
 
 Then open **Native VM** from your applications menu, or run `nativevm`. The portable `.tar.gz`
-works without installing: extract it and run `nativevm/nativevm`.
+works without installing: extract it and run `nativevm/NativeVM`. Up to version 0.10 that was
+`nativevm/nativevm`, so point any shortcut of yours at the new name.
 
 On an older Linux, apt refuses the package, naming the newer `libc6` it needs, rather than install an
 app that couldn't start.
 
 ## Updates
 
-Native VM looks for a newer version once each time it starts, after you sign in. When one is out, an
-**Update available** dialog opens over the Servers window, saying which version it is and when it
-was released:
+Native VM looks for a newer version once each time it starts, as the Servers window opens, whether or
+not you've signed in. When one is out, an **Update available** dialog opens there, saying which version
+it is and when it was released:
 
 - **Download** opens the release's page in your browser. Download the file for your system and
   install it over the version you have: your servers, keys and settings stay as they are.
@@ -78,6 +80,9 @@ click the Native VM logo at the top left of any window to open **About Native VM
 opens, says what it found, and **Check for updates** there looks again. The check carries nothing
 about your servers.
 
+A copy from the **Microsoft Store** is updated by the Store. It never looks for a release itself, and
+**Check for updates** opens the Store's own updates.
+
 <Callout type="note" title="Saved passwords after an update">
   An update opens every credential the version before it saved: nothing is entered again, and your
   system never asks for a keychain password. Coming from a version before 0.10, which kept them in
@@ -85,8 +90,9 @@ about your servers.
   [Credentials](/docs/credentials#coming-from-an-earlier-version).
 </Callout>
 
-**About Native VM** also shows the version and how to reach support. **Copy details** puts the
-build, your system and the data folder on the clipboard, ready to paste into a support email.
+**About Native VM** also shows the version, how to reach support, and the licence agreement, terms and
+privacy policy. **Copy details** puts the build, your system and the data folder on the clipboard, ready
+to paste into a support email.
 
 ## Where your data lives
 
@@ -99,13 +105,20 @@ Native VM keeps its data on your computer, in one folder:
 | Linux | `~/.local/share/nativevm/Native VM` |
 
 It holds your saved servers, the host keys you've trusted, this session's metrics, and your
-passwords, passphrases and tokens, encrypted in `credentials.sqlite3` with this computer's half of
-the key in `credentials.key`. Back the two up together; see [Credentials](/docs/credentials).
+passwords, passphrases and tokens, those of your databases included, encrypted in
+`credentials.sqlite3` with this computer's half of the key in `credentials.key`. Back the two up
+together; see [Credentials](/docs/credentials).
 
 ## Uninstalling
 
 Delete the app the way you delete any app on your system. The data folder and saved credentials
 stay, so a reinstall picks up where you left off.
+
+<Callout type="warning" title="A copy from the Microsoft Store">
+  Windows keeps a Store app's data in a folder of the app's own, under `%LOCALAPPDATA%\Packages`, and
+  deletes it when you uninstall the app: your list of servers and every saved credential go with it. The
+  Store's updates keep it. Your servers themselves aren't touched either way.
+</Callout>
 
 <Callout type="tip">
   To remove saved passwords and passphrases too, delete your servers in Native VM before you

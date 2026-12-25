@@ -38,11 +38,16 @@ Native VM picks the fastest safe way for each job:
 | A folder, up or down | rsync over SSH. Thousands of small files over SFTP are slow; rsync moved 2,000 in 0.3 s in testing. |
 | A single file | SFTP, streamed in chunks, with progress you can trust and a cancel that lands mid-file. |
 | Sizes and search | `du` and `find` on the server, in one command rather than one round trip per file. |
+| Deleting | `rm` on the server, in one command, as the user you signed in as. A folder of 20,000 files takes seconds, and once started, the server finishes even if the connection drops. |
 
 rsync checks the server's host key against the one you trusted, strictly. It signs in with your key
 file or `ssh-agent`. A saved **password** can't be handed to rsync safely, so for servers you sign in
 to with a password, folders travel over SFTP instead, and the transfer says so rather than being
-quietly slow.
+quietly slow. On Windows, where rsync doesn't work this way, they always do.
+
+A file you download keeps its name. The exception is a name your computer can't have, or would take for a
+path: it's changed just enough to be one name in the folder you chose, so on Windows `a:b` is saved as
+`a%3Ab`. Whatever a server calls its files, none lands anywhere else.
 
 ## Saving files your user can't write
 

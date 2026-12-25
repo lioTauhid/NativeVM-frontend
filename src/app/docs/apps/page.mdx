@@ -15,11 +15,9 @@ export const metadata = {
 
 Choose **New app** on a server's Overview or Apps page. The wizard has five steps.
 
-<Screenshot name="newApp" />
-
 ## 1. Framework
 
-Choose what you're deploying: **Django**, **FastAPI**, **Flask**, **Go**, **ASP.NET Core**,
+Choose what you're deploying: **Django**, **FastAPI**, **Flask**, **Go**, **Rust**, **ASP.NET Core**,
 **Spring Boot**, **Express**, **Next.js**, **Node.js**, **Static site**, **OpenClaw**, or **Other**.
 The framework sets the runtime, the start command and the packages that command needs; you can
 change all of them before anything is created.
@@ -27,9 +25,14 @@ change all of them before anything is created.
 **Node.js** is the tile for any JavaScript or TypeScript app the grid doesn't name, such as Nest,
 Nuxt, Remix or Fastify. See [Frameworks and runtimes](/docs/frameworks) for how each one runs.
 
+The last row, **Or a database for your apps**, has PostgreSQL, MongoDB and Redis. Those open another form:
+see [Making a database](/docs/databases).
+
 ## 2. Source
 
 Where the code comes from. Two choices, and you can change your mind later with Edit app.
+
+<Screenshot name="newApp" caption="The Source step: a Git repository, or code from your computer." />
 
 ### Git repository
 
@@ -74,18 +77,22 @@ Flask, not Django", before the deploy rather than in its log.
 For Spring Boot and ASP.NET Core, the folder can be your built app or its project. When it holds
 both, the build is deployed, and **Build it on the server** builds the project instead.
 
+For Go and Rust, the choice is called **Local binary or folder**: the binary you built, or a folder or
+`.zip` with it and whatever it reads beside it.
+
 What's left out of an upload: `.git`, `node_modules`, virtualenvs, caches (including `.next/cache`,
 `.angular/cache` and `.parcel-cache`), `*.pyc`, and the `.env` at the top of the project, because
 every release uses the app's own `.env` from the server instead. A project the server builds also
-leaves behind what a build on your computer wrote, such as `target/` or `bin/` and `obj/`. Links
-that point outside the project are left out with a note.
+leaves behind what a build on your computer wrote, such as `target/` or `bin/` and `obj/`, and a Rust
+project sends only the release programs out of its `target/`. Links that point outside the project are
+left out with a note.
 
 Uploads are capped at 256 MB compressed, 1 GB unpacked and 50,000 entries. Bigger belongs in Git,
 where only changes travel.
 
 Or choose the framework's **starter template**: Native VM's own hello world, with a page and
-`GET /health`. It's the quickest way to see a whole deploy work. Every framework has one except Go,
-whose code is always your own binary.
+`GET /health`. It's the quickest way to see a whole deploy work. Every framework has one except Go and
+Rust, whose code is always your own binary.
 
 ## 3. Configure
 
@@ -93,7 +100,7 @@ The app's **name** and its **runtime version**. Under **advanced settings**:
 
 - **Build and start commands**, prefilled from the framework.
 - **Socket or port**: how nginx reaches the app. Python apps default to a unix socket, which nothing
-  off the machine can reach; Node.js, Go, .NET and Java apps default to a port on localhost.
+  off the machine can reach; Node.js, Go, Rust, .NET and Java apps default to a port on localhost.
 - **Limits**: memory, CPU and number of tasks. Unset means no limit, not a limit of zero.
 - **Environment variables**, and **Upload .env file**. See [Environment variables](/docs/environment).
 - **Configuration files**, for Spring Boot (**Upload .properties or .yml**) and ASP.NET Core
@@ -133,6 +140,7 @@ When the launch finishes, the banner's next step is **Set up HTTPS**. See
 [SSL certificates](/docs/ssl).
 
 <Callout type="pro">
-  The Free plan creates **two apps on each server**. Apps already there stay manageable, however
-  many there are.
+  The Free plan creates **two apps on each server**, and Native VM without an account creates **one**. A
+  [database](/docs/databases) counts as an app. What's already there stays manageable, however much there
+  is.
 </Callout>

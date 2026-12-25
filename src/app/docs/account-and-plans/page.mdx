@@ -1,7 +1,7 @@
 export const metadata = {
   title: "Account and plans",
   description:
-    "Create a Native VM account, sign in and out, and what the Free and Pro plans allow, including Advanced mode.",
+    "Try Native VM without an account, make one inside the app, sign in and out, and see what the Free and Pro plans allow, including Advanced mode.",
 };
 
 <p className="kicker">Getting started</p>
@@ -9,23 +9,55 @@ export const metadata = {
 # Account and plans
 
 <div className="lead">
-  Native VM is used signed in. Your account decides your plan, Free or Pro, and the app asks for it
-  each time it starts.
+  You can look around without an account. Signed in, your account decides your plan, Free or Pro, and
+  the app asks for it each time it starts.
 </div>
+
+## Trying it without an account
+
+Native VM opens on its account window. Choose **Sign in later** there to go straight to your servers.
+Without an account, Native VM manages **one server with one app on it**. Everything else works as on the
+Free plan.
+
+- **It's for this run only.** The next time you open Native VM, it asks again.
+- **Nothing is sent** to the account service.
+- **You can sign in at any moment.** The top bar says **Sign in**, and so does whatever reaches the limit.
+  The server you have open stays open.
 
 ## Creating an account
 
-Accounts are made on toolxbd.com. Choose **Create an account** on Native VM's sign-in window, or go
-to [toolxbd.com/register](https://www.toolxbd.com/register). Native VM never sees that form. Once the
-account exists, come back and sign in with the same email and password.
+Accounts are made in the app, on the account window's **Create an account** tab. No browser opens.
+
+<Steps>
+
+### Fill in the form
+
+Give your full name, a user name, your email and a password of at least 8 characters. A phone number is
+optional. Tick that you agree to the [terms](https://www.toolxbd.com/terms-and-conditions),
+[privacy policy](https://www.toolxbd.com/privacy-policy) and
+[refund policy](https://www.toolxbd.com/refund-policy), then choose **Create account**.
+
+### Enter the code
+
+Native VM emails you a 6-digit code. Type or paste it and choose **Verify email**. If it doesn't come,
+look in your spam folder, or choose **Send a new one**.
+
+### Sign in
+
+The **Sign in** tab comes back with your email filled in. Enter your password, and you're in.
+
+</Steps>
+
+It's a [toolxbd.com](https://www.toolxbd.com) account, so the same email and password work there too. That's
+also where Pro is bought.
 
 ## Signing in
 
-Native VM opens on its sign-in window, and no server window opens until you've signed in and your
-access has been checked. While it checks, the window says **Checking your access**.
+Sign in with your email and password. Native VM then checks your access, and says **Checking your access**
+while it does.
 
-Your session is kept where your credentials are kept, [encrypted on this
-computer](/docs/credentials): your email and a session token, never your password. The next time you open Native VM, it checks the
+Your session is kept where your credentials are kept, [encrypted on this computer](/docs/credentials):
+your email and a session token, never your password. The next time you open Native VM, it checks the
 session's access again and opens straight onto your servers.
 
 | What the account service answers | What happens |
@@ -33,55 +65,56 @@ session's access again and opens straight onto your servers.
 | Your access is fine | Your servers open. |
 | Your session has ended | You're asked to sign in again, with your email filled in. |
 | Your account has no access | You see the service's reason, and the sign-in form. |
-| No answer, a timeout or an untrusted certificate | A dialog says why, with **Try again** or **Quit**. Your session is kept. |
+| No answer, a timeout or an untrusted certificate | A dialog says why, with **Try again**, **Sign in later** or **Quit**. Your session is kept. |
 
 <Callout type="note">
-  Native VM talks to the internet in two places only: the account service, when you sign in and when
-  the app starts, and the update check, once each launch and whenever you open About. Nothing about
-  your servers is sent to either.
+  On its own, Native VM talks to the internet in two places only: the account service, when you make an
+  account, sign in or start the app signed in, and the update check, once each launch and whenever you
+  open About. Nothing about your servers is sent to either.
 </Callout>
 
 ## Signing out
 
 Open the account menu at the right of any window's top bar and choose **Sign out**. After you
 confirm, Native VM removes the session, closes every server window, disconnecting each server, and
-shows the sign-in window.
+shows the account window.
 
-## Free and Pro
+## Plans
 
-| | Free | Pro |
-|---|---|---|
-| Servers | 2 | No limit |
-| Apps created on each server | 2 | No limit |
-| Cron jobs on each server | 1 | No limit |
-| Terminal | Yes | Yes |
-| Wizard's advanced settings: commands, limits, environment, configuration files | Yes | Yes |
-| An app's environment variables | Yes | Yes |
-| Advanced mode | No | Yes |
-| Live Monitor and Uninstaller | No | Yes |
-| Files outside the apps: Home, logs, nginx config | No | Yes |
-| New apps from a private Git repository | No | Yes |
+| | No account | Free | Pro |
+|---|---|---|---|
+| Servers | 1 | 2 | No limit |
+| Apps on each server, a database counting as one | 1 | 2 | No limit |
+| Cron jobs on each server | 1 | 1 | No limit |
+| Terminal | Yes | Yes | Yes |
+| Wizard's advanced settings: commands, limits, environment, configuration files | Yes | Yes | Yes |
+| An app's environment variables | Yes | Yes | Yes |
+| Advanced mode | No | No | Yes |
+| Live Monitor, Disk cleanup and Uninstaller | No | No | Yes |
+| Files outside the apps: Home, logs, nginx config | No | No | Yes |
+| New apps from a private Git repository | No | No | Yes |
 
 The top bar's account says **Free** or **Pro**. On Free, the Servers window shows how much of the
 plan is in use, and features that need Pro offer **Upgrade to Pro**, which opens toolxbd.com.
 
-- **Limits are on creating, not on keeping.** Apps already on a server stay manageable however many
-  there are. Cron jobs made while you were on Pro stay listed and editable.
+- **Limits are on creating, not on keeping.** Apps and databases already on a server stay manageable
+  however many there are. Cron jobs made while you were on Pro stay listed and editable.
 - **Servers belong to this computer**, shared by every account signed in on it. On Free, the two
   servers added first open; the rest are listed, locked, until one of the two is removed or the
-  account is Pro.
+  account is Pro. Without an account, it's the first one.
 
 ### Checking your plan again
 
-Bought Pro while the app was open? Choose **Check my plan again** from the account menu. The new
-plan reaches every window at once.
+Bought Pro while the app was open? Choose **Check my plan again** from the account menu, or **Check
+again** where Pro was offered. The new plan reaches every window at once.
 
 ## Easy mode and Advanced mode
 
-Every server window has an **Advanced mode** switch at the foot of its sidebar. Easy mode keeps the
-window about your apps; Advanced mode adds the rest of the server:
+Every server window has an **Advanced mode** switch at the foot of its sidebar. Easy mode, which every
+plan starts in, keeps the window about your apps and databases. Advanced mode adds the rest of the
+server:
 
-- **Live Monitor** and **Uninstaller** in the sidebar,
+- **Live Monitor**, **Disk cleanup** and **Uninstaller** in the sidebar,
 - **All services** on the Services page, not only your apps',
 - **Home, logs and nginx config** in the file manager,
 - **Private Git repositories** in the New app wizard,
@@ -92,5 +125,5 @@ pages stay listed with a lock and offer Pro instead.
 
 <Callout type="note">
   Plans are enforced by the app on your own computer, so they are a product boundary, not a security
-  one. Your servers never depend on your plan: apps keep running whatever it is.
+  one. Your servers never depend on your plan: apps and databases keep running whatever it is.
 </Callout>

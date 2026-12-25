@@ -31,6 +31,14 @@ export const docsNav: DocSection[] = [
     ],
   },
   {
+    title: "Databases",
+    items: [
+      { title: "Making a database", href: "/docs/databases" },
+      { title: "Connecting to a database", href: "/docs/database-connections" },
+      { title: "Database backups", href: "/docs/database-backups" },
+    ],
+  },
+  {
     title: "Domains and HTTPS",
     items: [
       { title: "Domains and preview ports", href: "/docs/domains" },
@@ -45,6 +53,7 @@ export const docsNav: DocSection[] = [
       { title: "Cron jobs", href: "/docs/cron" },
       { title: "Files", href: "/docs/files" },
       { title: "Terminal and Live Monitor", href: "/docs/terminal" },
+      { title: "Disk cleanup", href: "/docs/disk-cleanup" },
       { title: "Uninstaller", href: "/docs/uninstaller" },
     ],
   },

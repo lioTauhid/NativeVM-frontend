@@ -1,7 +1,7 @@
 export const metadata = {
   title: "Frameworks and runtimes",
   description:
-    "How Native VM runs Django, FastAPI, Flask, Node.js, Next.js, static sites, Go, ASP.NET Core, Spring Boot and OpenClaw, and which runtime versions it offers.",
+    "How Native VM runs Django, FastAPI, Flask, Node.js, Next.js, static sites, Go, Rust, ASP.NET Core, Spring Boot and OpenClaw, and which runtime versions it offers.",
 };
 
 <p className="kicker">Apps</p>
@@ -25,6 +25,7 @@ export const metadata = {
 | Next.js | Node.js | `next start`, or Native VM's file server for a static export | localhost port |
 | Static site | Node.js | Native VM's file server | unix socket |
 | Go | none: a Linux binary | your binary | localhost port |
+| Rust | none: a Linux binary | your binary | localhost port |
 | ASP.NET Core | .NET, or self-contained | your published app, or one published on the server | localhost port |
 | Spring Boot | Java, or self-contained | your jar, or one built on the server | localhost port |
 | OpenClaw | Node.js | its Gateway | localhost port |
@@ -54,8 +55,8 @@ written into Native VM's helper file, and .NET and Java archives against the che
 vendors publish.
 
 <Callout type="note">
-  .NET 8 and 9 reach the end of Microsoft support on 10 November 2026, and the wizard says so beside
-  the choice. .NET 10 is supported until November 2028.
+  Microsoft's support for .NET 8 and 9 ended on 10 November 2026. They're still offered, for apps built
+  for them, and the wizard says so beside the choice. .NET 10 is supported until November 2028.
 </Callout>
 
 ## Python: Django, FastAPI, Flask
@@ -121,6 +122,27 @@ it again before switching to it. The binary gets `PORT` and `HOST`.
 
 From Git, the repository must hold the binary, and the Configure step asks for its start command,
 such as `./server`.
+
+## Rust
+
+A Rust app is deployed as a Go one is: you build the binary on your computer, and nothing is installed on
+the server for it. Build it for musl, which needs nothing from the server:
+
+```bash
+cargo build --release --target x86_64-unknown-linux-musl
+```
+
+For an ARM server, the target is `aarch64-unknown-linux-musl`. On a Mac or Windows,
+[cross](https://github.com/cross-rs/cross) or
+[cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild) builds the same target.
+
+- **Choose the project's folder as it is.** Cargo's `target/` is often gigabytes, so only the release
+  programs in it are sent. Or choose the binary itself.
+- **A plain `cargo build --release` on Linux works too**, when the server's glibc is as new as the one it
+  was built against. Native VM reads which one it needs and says so before it sends anything.
+- **It's checked like a Go binary**: what it's built for is shown (`Rust 1.83.0 · linux/amd64`), and the
+  server checks it again before switching to it. The binary gets `PORT` and `HOST`.
+- **From Git**, the repository must hold the binary, with its start command in the Configure step.
 
 ## ASP.NET Core and Spring Boot
 

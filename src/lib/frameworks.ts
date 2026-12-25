@@ -1,18 +1,23 @@
 /**
- * The New app wizard's framework grid, with each tile's badge as the app draws it
- * (ui/dialogs/framework.py): a colour and a monogram or a Lucide glyph. No
- * framework's logo is used.
+ * The New app wizard's grid (ui/dialogs/framework.py): its frameworks, and the databases in
+ * its last row, in the app's own words.
+ *
+ * The app's tiles carry each maker's logo. The site shows none: some of those makers want to
+ * be asked before their logo is used to advertise. Each has a badge of ours instead, a colour
+ * with a monogram or a Lucide glyph.
  */
-export type Framework = {
+export type Badge = {
   key: string;
   label: string;
-  runtime: string;
-  summary: string;
   colour: string;
   /** A monogram, or the name of a Lucide icon. */
   monogram?: string;
   icon?: "zap" | "flask-conical" | "hexagon" | "file-code" | "leaf" | "code-xml";
 };
+
+export type Framework = Badge & { runtime: string; summary: string };
+
+export type Database = Badge & { summary: string };
 
 export const frameworks: Framework[] = [
   {
@@ -46,6 +51,14 @@ export const frameworks: Framework[] = [
     summary: "A binary you built for Linux, run as it is: no Go on the server",
     colour: "#00add8",
     monogram: "go",
+  },
+  {
+    key: "rust",
+    label: "Rust",
+    runtime: "Linux binary",
+    summary: "A binary you built for Linux, run as it is: no Rust on the server",
+    colour: "#b7410e",
+    monogram: "rs",
   },
   {
     key: "aspnetcore",
@@ -107,8 +120,32 @@ export const frameworks: Framework[] = [
     key: "other",
     label: "Other",
     runtime: "Any",
-    summary: "Your own start command, for code the grid does not name",
+    summary: "Any other app. Its start command is yours to set.",
     colour: "transparent",
     icon: "code-xml",
+  },
+];
+
+export const databases: Database[] = [
+  {
+    key: "postgresql",
+    label: "PostgreSQL",
+    summary: "Data in tables, asked for in SQL. Private to this server.",
+    colour: "#336791",
+    monogram: "pg",
+  },
+  {
+    key: "mongodb",
+    label: "MongoDB",
+    summary: "Data as documents, shaped like JSON. Private to this server.",
+    colour: "#00684a",
+    monogram: "mg",
+  },
+  {
+    key: "redis",
+    label: "Redis",
+    summary: "A cache, sessions or a queue of jobs, in memory. Private to this server.",
+    colour: "#c6302b",
+    monogram: "rd",
   },
 ];

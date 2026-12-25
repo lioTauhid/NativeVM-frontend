@@ -68,7 +68,7 @@ export async function GET() {
           <div
             style={{
               marginTop: 64,
-              fontSize: 66,
+              fontSize: 56,
               fontWeight: 800,
               lineHeight: 1.02,
               letterSpacing: -2,
@@ -92,18 +92,6 @@ export async function GET() {
               color: "rgba(255,255,255,0.55)",
             }}
           >
-            <span
-              style={{
-                padding: "4px 10px",
-                border: "1px solid rgba(92,207,192,0.6)",
-                color: "#5ccfc0",
-                fontWeight: 600,
-                letterSpacing: 2,
-                fontSize: 16,
-              }}
-            >
-              BETA
-            </span>
             <span>macOS</span>
             <span>·</span>
             <span>Windows</span>

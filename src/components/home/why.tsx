@@ -7,7 +7,7 @@ const reasons: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: Gauge,
     title: "All of your server, for your apps",
-    body: "No panel, agent or database of ours runs on your server. The CPU and memory you pay for go to your apps, not to the tool that manages them.",
+    body: "Nothing of ours runs on your server: no panel, no agent. The CPU and memory you pay for go to your apps and databases, not to the tool that manages them.",
   },
   {
     icon: Zap,
@@ -26,13 +26,13 @@ const reasons: { icon: LucideIcon; title: string; body: string }[] = [
   },
 ];
 
-/** A sample server's memory, the one from the screenshots: every byte in use is an app's. */
+/** A sample server's memory: every byte in use is an app's or its database's. */
 const totalGb = 8;
 const apps = [
-  { name: "kestrel-api", gb: 1.5, tone: "bg-accent-700" },
-  { name: "kestrel-admin", gb: 0.9, tone: "bg-accent" },
-  { name: "order-worker", gb: 0.7, tone: "bg-accent-400" },
-  { name: "docs", gb: 0.3, tone: "bg-accent-200" },
+  { name: "storefront", gb: 1.5, tone: "bg-accent-700" },
+  { name: "shop-api", gb: 0.9, tone: "bg-accent" },
+  { name: "PostgreSQL", gb: 0.7, tone: "bg-accent-400" },
+  { name: "order-emails", gb: 0.3, tone: "bg-accent-200" },
 ];
 const free = "bg-[repeating-linear-gradient(135deg,#ffffff_0_5px,#eae7e7_5px_7px)]";
 
@@ -43,7 +43,7 @@ function ServerCard() {
       <div className="border border-white/12 bg-white text-ink shadow-[0_40px_90px_-40px_rgba(13,148,136,0.55)]">
         <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-5 py-3.5">
           <p className="flex items-center gap-2 font-semibold">
-            <Mark tone="ok" className="text-accent" /> kestrel-prod-01
+            <Mark tone="ok" className="text-accent" /> shop-prod-01
           </p>
           <p className="text-[13px] text-neutral-600">4 vCPU · {totalGb} GB</p>
         </div>
@@ -53,7 +53,7 @@ function ServerCard() {
             <p className="kicker">Memory</p>
             <p className="text-[13px] text-neutral-600">
               <span className="font-semibold text-ink">{used.toFixed(1)} GB</span> in use, all of it
-              your apps
+              yours
             </p>
           </div>
           <div aria-hidden className="mt-3 flex h-9 gap-px border border-ink/15 bg-ink/15">

@@ -1,7 +1,7 @@
 import { CodeXml, FileCode, FlaskConical, Hexagon, Leaf, Zap } from "lucide-react";
 
 import { cn } from "@/lib/cn";
-import type { Framework } from "@/lib/frameworks";
+import type { Badge } from "@/lib/frameworks";
 
 const icons = {
   zap: Zap,
@@ -12,12 +12,12 @@ const icons = {
   "code-xml": CodeXml,
 } as const;
 
-/** A framework's badge as the wizard draws it: a colour and a monogram or glyph. */
+/** A framework's or a database's badge: a colour, and a monogram or glyph. */
 export function FrameworkBadge({
   framework,
   className,
 }: {
-  framework: Framework;
+  framework: Badge;
   className?: string;
 }) {
   const Icon = framework.icon ? icons[framework.icon] : null;

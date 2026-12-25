@@ -7,7 +7,7 @@ import { useVisitorOs } from "@/lib/use-visitor-os";
 
 /**
  * The main call to action: "Download for Windows" on Windows, and so on. Where the
- * system can't be told (a phone, or before the page has loaded), it offers the beta.
+ * system can't be told (a phone, or before the page has loaded), it names the app.
  */
 export function DownloadButton({
   size = "lg",
@@ -19,7 +19,7 @@ export function DownloadButton({
   const os = useVisitorOs();
   return (
     <ButtonLink href="/download" size={size} className={className}>
-      <Download aria-hidden /> {os ? `Download for ${os}` : "Download the beta"}
+      <Download aria-hidden /> {os ? `Download for ${os}` : "Download Native VM"}
     </ButtonLink>
   );
 }

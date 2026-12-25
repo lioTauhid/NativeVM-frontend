@@ -29,7 +29,7 @@ const promises: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: KeyRound,
     title: "Encrypted on your computer",
-    body: "Passwords and tokens are encrypted with AES-256 and kept on your computer only. No master password, no system prompts, and they're still there after an update. Never in plain text, never in a log.",
+    body: "Server passwords and tokens are encrypted with AES-256 and kept on your computer only. No master password, no system prompts, and they're still there after an update. Never in plain text, never in a log.",
   },
   {
     icon: FingerprintPattern,
@@ -55,7 +55,7 @@ const onYourComputer = [
 ];
 
 const onYourServers = [
-  "Your apps, running on their own",
+  "Your apps and databases, running on their own",
   "No agent, panel or extra open port",
   "A backup of every file Native VM changes",
 ];
@@ -158,8 +158,9 @@ export function Security() {
           <CloudOff className="mt-0.5 size-5 shrink-0 text-white/45" aria-hidden />
           <span>
             <strong className="font-semibold text-white">No Native VM cloud in between.</strong>{" "}
-            Besides your servers, the app goes online for two things only: checking your plan, and
-            seeing whether a newer version is out. Neither carries anything about your servers.
+            Besides your servers, the app goes online for two things only: your Native VM account, if
+            you use one, and seeing whether a newer version is out. Neither carries anything about your
+            servers.
           </span>
         </p>
 

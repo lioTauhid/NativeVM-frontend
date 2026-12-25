@@ -17,13 +17,13 @@ export const metadata = {
 
 The first window is the **Servers** window: your saved servers, grouped by their client or project.
 From here you **Connect a server**, **Import from SSH config**, see how your **Credentials** are
-kept, and edit or remove a server from its **⋯** menu. While Native VM is in beta, a **Beta** tag
-sits beside its name at the top. When a newer version is out, this is where Native VM tells you; see
-[Updates](/docs/installation#updates).
+kept, and edit or remove a server from its **⋯** menu. When a newer version is out, this is where
+Native VM tells you; see [Updates](/docs/installation#updates).
 
 Opening a server turns that window into the server's window. The switcher beside the server's name
 in the top bar opens any other server in a window of its own. **Switch server**, at the foot of the
-sidebar, opens the same list.
+sidebar, opens the same list. **Disconnect**, in the top bar, ends that server's connection and turns the
+window back into the Servers window; see [Disconnecting](/docs/servers#disconnecting).
 
 <Screenshot name="launcher" />
 
@@ -35,6 +35,7 @@ The sidebar lists the server's pages, with a count beside each where it helps:
 |---|---|
 | **Overview** | What needs attention, live metrics, apps and recent activity. See [Overview and metrics](/docs/overview). |
 | **Apps** | Every app on the server, with its runtime, domain, certificate and status. |
+| **Databases** | PostgreSQL, MongoDB and Redis on the server, and their backups. See [Making a database](/docs/databases). |
 | **Domains** | Each domain, which app serves it, whether its DNS points here, and its HTTPS. |
 | **SSL** | Certificates, their expiry, and how renewal runs. |
 | **Files** | The file manager. |
@@ -42,11 +43,13 @@ The sidebar lists the server's pages, with a count beside each where it helps:
 | **Cron jobs** | Scheduled commands, as systemd timers. |
 | **Terminal** | Shells on the server, in tabs. |
 | **Live Monitor** | htop, live. Advanced mode. |
+| **Disk cleanup** | What takes up space without being used, and its removal. Advanced mode. |
 | **Uninstaller** | Packages you installed, and their removal. Advanced mode. |
 
 Under the pages, the sidebar lists the server's apps with a status mark beside each. Choose one to
 open its page, with its own tabs: **Overview**, **Deploys**, **Service**, **Domain**, **SSL**,
-**Files** and **Environment**.
+**Files** and **Environment**. At the foot are the [Advanced
+mode](/docs/account-and-plans#easy-mode-and-advanced-mode) switch and **Switch server**.
 
 <Screenshot name="appOverview" caption="An app's page: how it connects, from its domain to its code, with live output." />
 
@@ -99,7 +102,8 @@ changed in plain sentences, and sends nothing until you confirm.
 ## The account menu and About
 
 - The **account menu**, at the right of the top bar, shows your plan and has **Check my plan again**
-  and **Sign out**.
+  and **Sign out**. Without an account it says **Sign in** instead, and its menu signs in or makes an
+  account.
 - **About Native VM** opens from the logo at the left of the top bar: the version, whether a newer
-  one is out (it checks as it opens, and again on **Check for updates**), support contacts, and the
-  licences of the open-source software the app ships.
+  one is out (it checks as it opens, and again on **Check for updates**), support contacts, the licence
+  agreement, privacy policy and terms, and the licences of the open-source software the app ships.

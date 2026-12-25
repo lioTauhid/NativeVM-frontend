@@ -55,8 +55,8 @@ runs the job.
 
 - **An app**: as the app's account, in its current release, with its `.env` and its runtime first on
   `PATH`, and the app's own limits. So `python manage.py clearsessions` or `npm run digest` behave
-  exactly as they do in the app. A Go app's own binary, and a .NET or Java app's runtime, are found
-  the same way.
+  exactly as they do in the app. A Go or Rust app's own binary, and a .NET or Java app's runtime, are
+  found the same way.
 - **root**, the default for a new job, from root's home directory, for maintenance that needs the
   whole machine.
 - **The account Native VM signs in as**, from its home directory.
@@ -95,6 +95,6 @@ a job is read back for editing. Native VM only ever deletes files that start wit
 job.
 
 <Callout type="pro">
-  On the Free plan, and in easy mode on any plan, a server keeps **one** cron job. Pro in Advanced
-  mode has no limit. Jobs made while you were on Pro stay listed and editable.
+  On the Free plan, without an account, and in easy mode on any plan, a server keeps **one** cron job.
+  Pro in Advanced mode has no limit. Jobs made while you were on Pro stay listed and editable.
 </Callout>

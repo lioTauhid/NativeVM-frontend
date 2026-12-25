@@ -1,0 +1,103 @@
+export const metadata = {
+  title: "Connecting to a database",
+  description:
+    "Connect an app on the server to its database, open it from your own computer through a tunnel, and change its password.",
+};
+
+<p className="kicker">Databases</p>
+
+# Connecting to a database
+
+<div className="lead">
+  A database listens on its own server and nowhere else, and always asks for a password. Apps on that
+  server connect to it directly. Your computer connects through a tunnel inside the SSH connection
+  Native VM already has.
+</div>
+
+## From an app on the server
+
+Native VM puts the address and the password in the app's `.env`, under the name its framework reads.
+
+<Steps>
+
+### Choose the app
+
+Open the database's page and choose **Connect an app**, then the app. Each one shows the variable it will
+read.
+
+For MongoDB and Redis you can type another name in **Variable**, such as `DATABASE_URL` for Prisma or
+`MONGO_URL` for Meteor.
+
+### Review the change
+
+**Review the change** shows the app's `.env` as a diff, with every password in it hidden. **Save to
+server** writes it, after copying the current file to `/var/backups/nativevm`. If the file changed on the
+server in the meantime, nothing is saved.
+
+### Restart or redeploy
+
+The app uses the new address once it starts again. Native VM offers the
+[restart or redeploy](/docs/environment#after-saving-restart-or-redeploy) it needs.
+
+</Steps>
+
+| Database | App | Where the address goes |
+|---|---|---|
+| **PostgreSQL** | Most apps | `DATABASE_URL` |
+| | Spring Boot | `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` |
+| | ASP.NET Core | `ConnectionStrings__DefaultConnection` |
+| **MongoDB** | Most apps | `MONGODB_URI` |
+| | Spring Boot | `SPRING_DATA_MONGODB_URI` and `SPRING_MONGODB_URI` |
+| **Redis** | Most apps | `REDIS_URL` |
+| | Spring Boot | `SPRING_DATA_REDIS_URL` and `SPRING_REDIS_URL` |
+| | ASP.NET Core | `ConnectionStrings__Redis` |
+
+If the app's `.env` already has a MongoDB or Redis address, that's the line Native VM changes. An app can
+have a Redis beside its database: connecting one never touches the other's address.
+
+The page names the apps connected now. It finds them by reading their `.env` files on the server, and only
+the apps' names come back.
+
+## From your computer
+
+Turn on the switch under **From this computer**, on the Databases page or on the database's own. Native VM
+then listens on a port of your computer and carries what connects there to the database, inside its SSH
+connection.
+
+Copy what your program asks for: **Host**, **Port**, **Database**, **User** and **Password**, or the whole
+**Address** in one piece. The password stays hidden until you choose to see it.
+
+| Database | Programs that work |
+|---|---|
+| PostgreSQL | pgAdmin, DBeaver, psql |
+| MongoDB | MongoDB Compass, Studio 3T, mongosh |
+| Redis | Redis Insight, another Redis client, redis-cli |
+
+- **Only this computer can use it.** The port is on `127.0.0.1`, so nothing else on your network reaches it.
+- **The port stays the same**, somewhere from 20000 to 29999, so a program you've set up goes on working.
+- **It comes back by itself** after a dropped connection. It ends when you disconnect from the server or
+  close Native VM.
+
+<Callout type="note" title="MongoDB and Redis">
+  Compass needs only the address. A MongoDB program that asks for each part has to connect directly, not
+  to a replica set, with the database as its authentication database too. On Redis, the user is `default`:
+  it can read and change all the data, but commands for whoever runs the server, such as `CONFIG`, are
+  refused.
+</Callout>
+
+## The password
+
+Native VM makes the password on your computer and keeps it there, encrypted with your other
+[credentials](/docs/credentials). On the server's disk it's only in the `.env` of an app you connected.
+
+- **Set a new password** replaces it. The old one stops working at once, so connect each app again to give it
+  the new one: Native VM takes you there next.
+- **A database made from another computer** has no password on this one, and the server can't give it back.
+  The page says so, and offers to set a new one.
+- **Removing a server from Native VM's list** deletes its databases' passwords from this computer with the
+  server's own. The databases themselves go on running.
+
+## Not open to other computers
+
+Native VM doesn't open a database to the internet or to your other servers. An app has to be on the same
+server as its database, and your computer goes through the tunnel.

@@ -45,7 +45,7 @@
   --font-mono: ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
 
   --animate-blink: blink 1.1s steps(1, end) infinite;
-  --animate-marquee: marquee 48s linear infinite;
+  --animate-marquee: marquee 64s linear infinite;
   --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: float 6s ease-in-out infinite;
   --animate-scan: scan 2.4s ease-in-out infinite;
@@ -306,6 +306,14 @@
     font-size: 1rem;
     font-weight: 700;
     margin: 1.75rem 0 0.5rem;
+  }
+
+  /* Below lg the docs have a 3rem bar of their own under the header: a link to a heading
+     stops below that too. */
+  @media (width < 64rem) {
+    .prose-nvm :is(h2, h3, h4) {
+      scroll-margin-top: 3rem;
+    }
   }
 
   .prose-nvm p {

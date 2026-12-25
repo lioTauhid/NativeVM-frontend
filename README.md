@@ -58,7 +58,7 @@ and the version are fixed when the site is built (see below).
 | `src/lib/get-release.ts` | **Where every download link comes from**: the latest GitHub release. |
 | `src/lib/site.ts` | Name, contact details, account links, the main navigation. |
 | `src/lib/plans.ts` | What the Free and Pro plans allow. |
-| `src/lib/frameworks.ts` | The framework tiles and runtime versions. |
+| `src/lib/frameworks.ts` | The framework and database tiles, and the versions of each. |
 | `src/lib/screens.ts` | The app screenshots and their alt text. |
 | `src/assets/screenshots/` | Screenshots of the real app (see below). |
 | `src/mdx-components.tsx` | How MDX renders, and the components docs can use. |
@@ -79,23 +79,24 @@ which `getRelease()` in `src/lib/get-release.ts` reads from GitHub's API while t
 A new version needs no change to the code:
 
 1. On GitHub, draft a new release with the tag `v` and the version in the app's `pyproject.toml`,
-   for example `v0.9.0`. The tag is the version the site shows; the release's title isn't used.
+   for example `v1.1.0`. The tag is the version the site shows; the release's title isn't used.
 2. Attach the files the app's `make package` writes, under the names it gives them (below).
 3. Publish it, with **Set as the latest release** ticked.
 4. **Rebuild and redeploy the site**: with Native VM, that's **Deploy** on the site's app page. The
    links are written into the pages when they're built, and the build log names the release it
-   found: `Downloads: Native VM 0.8.0 from https://github.com/…/releases/tag/v0.8.0 (macos-arm64, …)`.
+   found: `Downloads: Native VM 1.1.0 from https://github.com/…/releases/tag/v1.1.0 (macos-arm64, …)`.
 
-The same release reaches people who already have the app. Every installed copy asks this
-repository for its latest release once each launch, after signing in, and again whenever About
-opens (`APP.repository` in the app's `core/about.py`). One newer than the copy's own version is
-offered over its Servers window, with a button that opens the release's page. So:
+The same release reaches people who already have the app, except those who got it from the Microsoft
+Store, which updates its own copies. Every other installed copy asks this repository for its latest
+release once each launch, when its Servers window opens, and again whenever About opens
+(`APP.repository` in the app's `core/about.py`). One newer than the copy's own version is offered over
+its Servers window, with a button that opens the release's page. So:
 
 - **Publishing a release as Latest offers it to everyone**, at their next launch. Upload every file
   before you tick **Set as the latest release**: the offer links to the release page, and the
   Download page only offers files that have finished uploading.
 - **The tag must be the app's version.** The app compares the tag with its own version, so a tag
-  it can't read fails the check. A pre-release (`v0.9.0-rc.1`) is never offered to installed copies,
+  it can't read fails the check. A pre-release (`v1.2.0-rc.1`) is never offered to installed copies,
   because GitHub leaves pre-releases out of "latest".
 - **This repository must stay public, and keep its name.** Installed copies keep looking here for
   updates.
@@ -121,6 +122,9 @@ Each file goes to a platform by its name:
   an installer (checksums, signatures), are left out; the build log lists the installers it left out.
 - Sizes and SHA-256 come from GitHub, and a file is offered only once it has finished uploading.
 - While no release is marked Latest (every one is a pre-release), the newest release is used.
+- **What the site describes isn't read from the release.** The home page, the docs and the Download
+  page's "What's new" are written for one version of the app, so publish that release before you deploy
+  a site that describes it.
 - If GitHub can't be reached, the build still finishes: pages show `fallbackVersion` from
   `src/lib/release.ts`, and every download opens the latest release on GitHub. The log says why.
 - Without a token, GitHub allows 60 API requests an hour from one address, and a build makes one or
@@ -160,6 +164,12 @@ change only when the app does. To redraw them after a UI change, from the app's 
 PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=2 \
   .venv/bin/python ../NativeVM-frontend/scripts/capture-screens.py ../NativeVM-frontend/src/assets/screenshots
 ```
+
+To redraw only some, name them after the folder: `… src/assets/screenshots cleanup database`.
+
+The New app wizard is drawn on its Source step because its first step shows the frameworks' logos, and
+some of their owners want to be asked before a commercial product uses them. The site shows none for the
+same reason: see `src/lib/frameworks.ts`.
 
 Nothing is written into the app's repository, nothing connects to a server, and the credential store
 is an in-memory stand-in. The app's update check reads a local file naming this very build as the latest

@@ -48,7 +48,7 @@ export function MobileMenu() {
               onClick={close}
               className="inline-flex h-12 items-center justify-center gap-2 bg-accent font-semibold text-white"
             >
-              <Download className="size-4" aria-hidden /> Download the beta
+              <Download className="size-4" aria-hidden /> Download Native VM
             </Link>
             <a
               href={site.account.register}

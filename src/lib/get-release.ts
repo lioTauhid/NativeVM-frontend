@@ -4,7 +4,6 @@ import type { IncomingHttpHeaders } from "node:http";
 import { request } from "node:https";
 
 import {
-  channel,
   fallbackVersion,
   platforms,
   primaryPlatform,
@@ -24,7 +23,7 @@ import {
  * API while `npm run build` writes the pages. The site is a static export, so the links
  * are fixed into the pages: a new release reaches the site with the next build.
  *
- * - The release's tag is the version: v0.8.0 is 0.8.0.
+ * - The release's tag is the version: v1.1.0 is 1.1.0.
  * - Each file goes to a platform by its name (see platformsOf), with the size and SHA-256
  *   GitHub gives it. A platform with no file shows as not available yet. Anything else,
  *   like checksum files or builds for other processors, is left out.
@@ -151,7 +150,6 @@ function fromGitHub(found: Record<string, unknown>): Release | null {
 
   const release: Release = {
     version,
-    channel,
     url: httpsUrl(found.html_url) ?? `${releasesPage}/tag/${encodeURIComponent(tag)}`,
     ...(typeof found.published_at === "string" ? { published: found.published_at } : {}),
     platforms: platforms.map((platform) => {
@@ -225,8 +223,8 @@ const idPrefix: Record<OperatingSystem, string> = { macOS: "macos", Windows: "wi
 
 /**
  * The platforms a file is for, read from its name the way the app's build tool writes it:
- * NativeVM-0.8.0-macos-arm64.dmg, NativeVM-0.8.0-windows-x64-setup.exe,
- * nativevm_0.8.0_amd64.deb, NativeVM-0.8.0-linux-x64.tar.gz. The system is implied by the
+ * NativeVM-1.1.0-macos-arm64.dmg, NativeVM-1.1.0-windows-x64-setup.exe,
+ * nativevm_1.1.0_amd64.deb, NativeVM-1.1.0-linux-x64.tar.gz. The system is implied by the
  * kind of file (a .dmg is for macOS) or else named. A name with no processor is for the
  * system's usual one, and a universal build is for both of the Mac's.
  */
@@ -265,7 +263,6 @@ function fallbackRelease(): Release {
   const latest = `${releasesPage}/latest`;
   return {
     version: fallbackVersion,
-    channel,
     url: latest,
     platforms: platforms.map((platform) =>
       platform.available

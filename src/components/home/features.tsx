@@ -1,19 +1,26 @@
 import {
   Activity,
+  ArrowRight,
   Cpu,
+  Database,
+  Eraser,
   FileDiff,
   Folder,
   LayoutGrid,
+  LockKeyhole,
   PackageMinus,
   ShieldCheck,
   SquareTerminal,
   Timer,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { FrameworkBadge } from "@/components/framework-badge";
 import { Container, Mark, Pill, SectionIntro } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { databases } from "@/lib/frameworks";
 
 function Card({
   icon: Icon,
@@ -21,25 +28,32 @@ function Card({
   children,
   visual,
   className,
+  id,
   pro = false,
+  wide = false,
 }: {
   icon: LucideIcon;
   title: string;
   children: ReactNode;
   visual?: ReactNode;
   className?: string;
+  id?: string;
   pro?: boolean;
+  /** The whole row on wide screens, with the picture beside the words. */
+  wide?: boolean;
 }) {
   return (
     <article
+      id={id}
       className={cn(
         "reveal group relative flex flex-col overflow-hidden border border-ink/12 bg-white transition-[border-color,box-shadow,transform] duration-300 before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:origin-left before:scale-x-0 before:bg-accent before:transition-transform before:duration-500 hover:-translate-y-0.5 hover:border-accent/50 hover:shadow-[0_30px_70px_-40px_rgba(13,148,136,0.55)] hover:before:scale-x-100",
+        wide && "lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center",
         className,
       )}
     >
       <div className="p-6 sm:p-7">
         <div className="flex items-center gap-3">
-          <span className="inline-flex size-9 items-center justify-center bg-ink text-white transition-colors group-hover:bg-accent">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center bg-ink text-white transition-colors group-hover:bg-accent">
             <Icon className="size-[18px]" aria-hidden />
           </span>
           <h3 className="text-lg font-bold tracking-[-0.01em]">{title}</h3>
@@ -49,9 +63,13 @@ function Card({
             </Pill>
           ) : null}
         </div>
-        <p className="mt-4 text-[15px] leading-relaxed text-neutral-700">{children}</p>
+        <div className="mt-4 text-[15px] leading-relaxed text-neutral-700">{children}</div>
       </div>
-      {visual ? <div className="mt-auto px-6 pb-6 sm:px-7 sm:pb-7">{visual}</div> : null}
+      {visual ? (
+        <div className={cn("mt-auto px-6 pb-6 sm:px-7 sm:pb-7", wide && "lg:mt-0 lg:py-7 lg:pl-0")}>
+          {visual}
+        </div>
+      ) : null}
     </article>
   );
 }
@@ -139,6 +157,53 @@ function CertVisual() {
         </li>
       ))}
     </ul>
+  );
+}
+
+function DatabaseVisual() {
+  const details: Record<string, { name: string; size: string; backup: string; open: boolean }> = {
+    postgresql: { name: "kestrel_db", size: "1.3 GB", backup: "Backed up 4 h ago", open: true },
+    mongodb: { name: "catalog_db", size: "486 MB", backup: "Backed up yesterday", open: false },
+    redis: { name: "kestrel_redis", size: "42 MB", backup: "Not backed up yet", open: false },
+  };
+  return (
+    <div className="border border-ink/12 bg-bg" aria-hidden>
+      <p className="kicker flex items-center justify-between gap-4 border-b border-ink/12 px-4 py-2.5">
+        <span>Databases</span>
+        <span>
+          <span className="hidden sm:inline">Open to </span>this computer
+        </span>
+      </p>
+      <ul className="divide-y divide-ink/10">
+        {databases.map((database) => {
+          const { name, size, backup, open } = details[database.key];
+          return (
+            <li key={database.key} className="flex items-center gap-3.5 px-4 py-3">
+              <FrameworkBadge framework={database} className="size-9" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] font-semibold">{name}</p>
+                <p className="truncate text-xs text-neutral-600">
+                  {database.label} · {size}
+                </p>
+              </div>
+              <span className="hidden text-xs text-neutral-600 sm:block">{backup}</span>
+              <span
+                className={cn(
+                  "inline-flex h-4 w-7 shrink-0 items-center border border-ink/20 p-0.5 sm:ml-4",
+                  open ? "justify-end bg-accent" : "justify-start bg-neutral-200",
+                )}
+              >
+                <span className="size-2.5 bg-white" />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="flex items-center gap-2 border-t border-ink/12 bg-white px-4 py-2.5 text-[13px] text-neutral-700">
+        <LockKeyhole className="size-3.5 shrink-0 text-accent" /> Private to your server. Never open
+        to the internet.
+      </p>
+    </div>
   );
 }
 
@@ -265,24 +330,49 @@ export function Features() {
       <Container>
         <SectionIntro kicker="One window per server" title="Everything a server needs. Nothing it doesn't.">
           <p>
-            Each server gets its own window with its apps, domains, certificates, services,
-            scheduled jobs, files and a terminal. No browser tabs, no control panel to log in to.
+            Each server gets its own window with its apps, databases, domains, certificates,
+            services, scheduled jobs, files and a terminal. No browser tabs, no control panel to log
+            in to.
           </p>
         </SectionIntro>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {/* Dense, so on a two-column screen the next small card fills the gap a wide one leaves. */}
+        <div className="mt-14 grid gap-5 md:grid-flow-row-dense md:grid-cols-2 lg:grid-cols-3">
           <Card
             icon={LayoutGrid}
             title="An overview that points at the problem"
             className="md:col-span-2"
             visual={<OverviewVisual />}
           >
-            CPU, memory, disk and network, live. A crashed app or a certificate about to expire
-            rises to the top, right beside the button that fixes it.
+            CPU, memory, disk and network, live, with what each app is using. A crashed app or a
+            certificate about to expire rises to the top, right beside the button that fixes it.
           </Card>
           <Card icon={ShieldCheck} title="Free HTTPS that renews itself" visual={<CertVisual />}>
             Let&apos;s Encrypt certificates in a click, issued once your domain points at the
             server and renewed on their own. You&apos;re warned well before one runs out.
+          </Card>
+          <Card
+            wide
+            id="databases"
+            icon={Database}
+            title="A database for your apps, in a few clicks"
+            className="scroll-mt-24 md:col-span-2 lg:col-span-3"
+            visual={<DatabaseVisual />}
+          >
+            <p>
+              Make a PostgreSQL, MongoDB or Redis database on your own server, then connect an app to
+              it: Native VM fills in the settings your framework looks for.
+            </p>
+            <p className="mt-3">
+              Look inside with the tools on your computer, back it up when you like, and put a backup
+              back on this server or another one.
+            </p>
+            <Link
+              href="/docs/databases"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-700 hover:text-ink"
+            >
+              How databases work <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
           </Card>
           <Card icon={Activity} title="Live logs and quick restarts" visual={<LogVisual />}>
             Follow your app&apos;s output as it happens, and start, stop or restart a service in
@@ -293,8 +383,8 @@ export function Features() {
             and pause one without deleting it.
           </Card>
           <Card icon={SquareTerminal} title="A terminal, one tab away" visual={<TerminalVisual />}>
-            When you want the command line, it&apos;s already connected. Open as many tabs as you
-            like.
+            When you want the command line, it&apos;s already connected, with everyday commands
+            one click away. Open as many tabs as you like.
           </Card>
           <Card
             icon={FileDiff}
@@ -314,7 +404,12 @@ export function Features() {
             Every process on the server, live, so you can see what&apos;s using the CPU and
             memory right now. It runs only while you&apos;re watching.
           </Card>
-          <Card icon={PackageMinus} title="Uninstaller" pro className="md:col-span-1 lg:col-span-2">
+          <Card icon={Eraser} title="Disk cleanup" pro>
+            Win back the space old downloads, build caches, logs and past releases take up. Tick what
+            can go and see how much it frees. Your live apps, their files and your databases are
+            never touched.
+          </Card>
+          <Card icon={PackageMinus} title="Uninstaller" pro>
             Clean up software you no longer need. Before anything is removed, you see exactly what
             goes with it and how much space you&apos;ll get back, and nothing else is touched.
           </Card>

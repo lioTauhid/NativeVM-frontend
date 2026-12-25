@@ -25,14 +25,21 @@ const columns = [
       { label: "Quick start", href: "/docs/quick-start" },
       { label: "Connecting a server", href: "/docs/servers" },
       { label: "Deploys and rollback", href: "/docs/deploys" },
+      { label: "Databases", href: "/docs/databases" },
       { label: "Security model", href: "/docs/security" },
       { label: "Troubleshooting", href: "/docs/troubleshooting" },
     ],
   },
 ];
 
+const legal = [
+  { label: "Terms", href: site.legal.terms },
+  { label: "Privacy", href: site.legal.privacy },
+  { label: "Refunds", href: site.legal.refunds },
+];
+
 export async function SiteFooter() {
-  const { version, channel } = await getRelease();
+  const { version } = await getRelease();
   return (
     <footer className="relative isolate overflow-hidden bg-[#161514] text-white">
       <DarkBandTexture />
@@ -47,7 +54,7 @@ export async function SiteFooter() {
             credentials kept on your computer.
           </p>
           <p className="mt-6 inline-flex items-center gap-2 border border-white/10 px-3 py-1.5 text-[13px] text-white/60">
-            <Mark tone="led" /> {channel} · v{version} · macOS, Windows, Linux
+            <Mark tone="led" /> Version {version} · macOS, Windows, Linux
           </p>
         </div>
 
@@ -96,8 +103,21 @@ export async function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-5 py-6 text-[13px] text-white/40 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p>
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
             © {site.since} {site.creator}. All rights reserved.
+            <span className="flex gap-x-5">
+              {legal.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/55 hover:text-white"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </span>
           </p>
           <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
             For Ubuntu 22.04, Ubuntu 24.04 and Debian 12 servers.

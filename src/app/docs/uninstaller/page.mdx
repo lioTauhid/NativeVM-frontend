@@ -37,9 +37,10 @@ and shows you the plan:
 - the systemd units those packages ship;
 - the space freed;
 - what Native VM stops being able to do. Remove nginx and its sites stop answering; remove certbot
-  and certificates stop renewing.
+  and certificates stop renewing; remove PostgreSQL, MongoDB or Redis and the databases on it stop.
 
-Old leftovers, such as previous kernels, aren't this removal's and stay.
+Old leftovers, such as previous kernels, aren't this removal's and stay. For packages nothing needs any
+more, see [Disk cleanup](/docs/disk-cleanup).
 
 When you confirm, Native VM asks apt again and removes the packages **only if apt would remove exactly
 that list**. If the server changed since you looked, nothing is removed, and you're told what's

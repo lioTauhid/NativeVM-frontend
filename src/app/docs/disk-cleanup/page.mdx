@@ -1,0 +1,81 @@
+export const metadata = {
+  title: "Disk cleanup",
+  description:
+    "See what takes up a server's disk without being used, from old downloads to past releases, and remove what you choose.",
+};
+
+<p className="kicker">Operating a server</p>
+
+# Disk cleanup
+
+<div className="lead">
+  Disk cleanup finds what takes up space on the server without being used, and removes what you tick.
+  Anything a running process has in use is left alone.
+</div>
+
+<Callout type="pro">
+  Disk cleanup is part of Advanced mode, on Pro.
+</Callout>
+
+<Screenshot name="cleanup" />
+
+## What it finds
+
+The page scans the server and lists what it finds in two groups, each with how much it would free.
+
+**Safe to clear** comes back by itself when it's needed, so it's ticked for you:
+
+| What | If you clear it |
+|---|---|
+| **APT downloads** | apt downloads a package again if it's ever reinstalled |
+| **npm cache**, **pip cache**, **Cargo downloads** | They're downloaded again when they're needed |
+| **Go build cache** | The next build takes longer |
+| **Your apps' build caches** | The next deploy downloads them again, and takes longer |
+| **Interrupted uploads** | The next deploy sends the code again |
+
+**Check before removing** isn't used by anything either, but it's gone for good. Nothing here is ticked:
+
+| What | Good to know |
+|---|---|
+| **Packages nothing needs** | They came in for another package that's gone. Their configuration files stay |
+| **System logs over two weeks old** | The last two weeks stay |
+| **Old compressed logs** in `/var/log` | The current ones stay |
+| **Crash reports** | Saved when a program crashed, for finding out why |
+| **Older releases of your apps** | The running one and the one before it stay. You can't [roll back](/docs/deploys#rolling-back) to a removed one |
+
+A scan can take a few minutes on a full disk. Native VM stops adding up after two, and then says a size is
+*over* what it had found by then.
+
+## Cleaning up
+
+1. Tick what can go. **This cleanup** adds up what it frees.
+2. Choose **Clean up**, which carries that amount.
+3. Read the list. It names every package and release that's about to go, and what's gone for good.
+4. Confirm. Each thing is looked at again first, and what has come into use since is left alone.
+
+It runs at the lowest priority, so your apps come first. **Scan again** looks afresh.
+
+## What it never touches
+
+However much space they take:
+
+- your apps, their packages, uploads and `.env` files,
+- databases, and Native VM's own backups,
+- `/tmp`, and Docker's images and volumes,
+- the system's own packages, old kernels included,
+- `node_modules`, `.venv` and the runtimes your apps run on.
+
+## How it keeps clear of what's in use
+
+- **Every process is looked at first.** A folder one runs from, works in or has a file open in is left whole,
+  and the page names the process. So is the cache of a package manager that's at work.
+- **An app is never cleaned during its deploy**, or deployed during its cleaning, from this computer or
+  another.
+- **Packages are planned, shown, then removed exactly**, like the [Uninstaller](/docs/uninstaller)'s: if apt
+  would now remove anything else, it removes nothing. Configuration stays.
+- **No link is followed**, and nothing on another disk is touched.
+
+<Callout type="tip">
+  Is it one program you want gone? Use the [Uninstaller](/docs/uninstaller). Is it an app? Remove it
+  [from its own page](/docs/editing-apps), which takes its releases and its files with it.
+</Callout>

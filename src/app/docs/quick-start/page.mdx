@@ -9,8 +9,8 @@ export const metadata = {
 # Quick start
 
 <div className="lead">
-  From a bare VPS to an app on HTTPS in one sitting. You need Native VM installed, a Native VM
-  account, and a fresh server you can reach over SSH.
+  From a bare VPS to an app on HTTPS in one sitting. You need a computer to run Native VM on and a
+  fresh server you can reach over SSH.
 </div>
 
 <Steps>
@@ -34,11 +34,13 @@ and add this line, with your user's name:
 deploy ALL=(ALL) NOPASSWD: ALL
 ```
 
-### Install Native VM and sign in
+### Install Native VM and open it
 
-[Download Native VM](/download), install it, and sign in. No account yet? Choose **Create an
-account** on the sign-in window; it opens toolxbd.com in your browser. Come back and sign in with the
-same email and password.
+[Download Native VM](/download), install it, and open it. Sign in, or choose **Create an account**: the
+form is in the same window, and a code sent to your email finishes it.
+
+To look around first, choose **Sign in later**. Without an account, Native VM manages one server with one
+app on it. See [Account and plans](/docs/account-and-plans).
 
 ### Connect the server
 
@@ -68,7 +70,15 @@ Choose **New app** on the server's Overview. The wizard has five steps:
 Native VM installs what the app needs, creates its account and service, deploys it, and writes its
 nginx site. You watch every step as it happens.
 
-<Screenshot name="newApp" caption="The New app wizard starts with the framework." />
+<Screenshot name="newApp" caption="The wizard's second step: where your code is." />
+
+### Add a database, if your app uses one
+
+Choose **New database** on the server's **Databases** page, then PostgreSQL, MongoDB or Redis. When it's
+running, **Connect an app** on its page puts the address in your app's environment. See
+[Making a database](/docs/databases).
+
+A database counts as an app, so you need an account to have both on one server.
 
 ### Turn on HTTPS
 
@@ -78,9 +88,9 @@ certificate, and switches the site to HTTPS behind a diff. Renewal then runs on 
 
 ### Deploy again, and roll back
 
-Push a change and press **Deploy** in the app's header. Each deploy is a new release of your branch's
-newest commit, switched to only once it answers. The app's **Deploys** tab lists your recent releases with **Roll back** beside
-each: one click, about half a second.
+Push a change and press **Deploy**, in the app's header or beside the app on the Overview. Each deploy
+is a new release of your branch's newest commit, switched to only once it answers. The app's **Deploys**
+tab lists your recent releases with **Roll back** beside each: one click, about half a second.
 
 </Steps>
 

@@ -7,12 +7,17 @@ The update check the app makes after signing in reads a file naming this build a
 latest release, as the app's own tests do, so it never asks GitHub and offers nothing.
 Nothing is written into the app's repository.
 
+The New app wizard is drawn on its Source step, never on its first one: that shows the
+frameworks' own logos, and what their owners allow the app doesn't cover a website that
+sells it (see "Where the code comes from" in the app's README).
+
 Run it with the app's own virtualenv, from the app's repository:
 
     cd ../NativePanel
     PYTHONDONTWRITEBYTECODE=1 QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=2 \
       .venv/bin/python <this site>/scripts/capture-screens.py <this site>/src/assets/screenshots
 
+Names after the folder draw only those screens, which is quicker: `... screenshots cleanup`.
 NATIVEVM_APP points at the app's repository when it is not the current directory.
 SHOT_W and SHOT_H set the window size in points (default 1280x800, drawn at 2x).
 """
@@ -23,6 +28,8 @@ import math
 import os
 import sys
 import tempfile
+import tomllib
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -32,6 +39,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 ROOT = Path(os.environ.get("NATIVEVM_APP", Path.cwd())).resolve()
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "src"))
+
+import nativevm  # noqa: E402
+
+# The version the app shows comes from its virtualenv, which may have been synced before
+# the last bump: show the one it is being released as. Set before anything else reads it.
+nativevm.__version__ = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
 
 from PySide6 import QtWebEngineWidgets  # noqa: E402,F401  (before any QApplication)
 from PySide6.QtTest import QTest  # noqa: E402
@@ -52,11 +65,25 @@ from panel_rig import (  # noqa: E402
 from nativevm.app import build_services, build_windows  # noqa: E402
 from nativevm.core.about import APP  # noqa: E402
 from nativevm.core.apps import AppStatus  # noqa: E402
+from nativevm.core.cleanup import Cleanup, CleanupItem, CleanupScan, Place  # noqa: E402
+from nativevm.core.databases import (  # noqa: E402
+    Backup,
+    Database,
+    DatabaseList,
+    DatabaseState,
+    Engine,
+    EngineSupport,
+    Purpose,
+    Support,
+    Tunnel,
+)
 from nativevm.core.metrics import (  # noqa: E402
     CpuSample,
+    DiskUsage,
     InterfaceSample,
     MemorySample,
     MetricsSample,
+    UnitUsage,
 )
 from nativevm.core.models import AuthMethod, ConnectionState, ServerStatus  # noqa: E402
 from nativevm.core.plan import Plan  # noqa: E402
@@ -67,6 +94,8 @@ from nativevm.ui.screens import base  # noqa: E402
 
 OUT = Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
+#: The only screens to draw, or none for all of them.
+ONLY = frozenset(sys.argv[2:])
 WIDTH, HEIGHT = int(os.environ.get("SHOT_W", "1280")), int(os.environ.get("SHOT_H", "800"))
 
 
@@ -75,6 +104,8 @@ def settle(seconds: float = 0.8) -> None:
 
 
 def grab(widget: QWidget, name: str) -> None:
+    if ONLY and name not in ONLY:
+        return
     settle()
     pixmap = widget.grab()
     path = OUT / f"{name}.png"
@@ -103,6 +134,122 @@ def history(server_id: str) -> list[MetricsSample]:
             )
         )
     return samples
+
+
+MB = 1024**2
+NOW = datetime.now(UTC)
+
+
+def backup(ago: timedelta, size: int, version: str, suffix: str, memory: int = 0) -> Backup:
+    taken = NOW - ago
+    return Backup(f"{taken:%Y-%m-%dT%H-%M-%SZ}{suffix}", size, taken, version, memory)
+
+
+#: The sample server's databases: one of each kind, two of them used by its apps.
+DATABASES = DatabaseList(
+    (
+        Database(
+            "kestrel_db",
+            "18",
+            "kestrel_db",
+            DatabaseState.RUNNING,
+            port=5433,
+            release="18.6",
+            unit="postgresql@18-kestrel_db.service",
+            size=1348 * MB,
+            connections=7,
+            created_at=NOW - timedelta(days=62),
+            apps=("kestrel-admin", "kestrel-api"),
+            backups=(
+                backup(timedelta(hours=4), 212 * MB, "18.6", ".dump"),
+                backup(timedelta(days=7, hours=4), 205 * MB, "18.6", ".dump"),
+            ),
+        ),
+        Database(
+            "catalog_db",
+            "8.0",
+            "catalog_db",
+            DatabaseState.RUNNING,
+            port=27017,
+            release="8.0.40",
+            unit="nativevm-mongodb@catalog_db.service",
+            size=486 * MB,
+            connections=3,
+            created_at=NOW - timedelta(days=20),
+            backups=(backup(timedelta(days=1, hours=2), 61 * MB, "8.0.40", ".archive.gz"),),
+            engine=Engine.MONGODB,
+        ),
+        Database(
+            "kestrel_redis",
+            "8.2",
+            "kestrel_redis",
+            DatabaseState.RUNNING,
+            port=6379,
+            release="8.2.13",
+            unit="nativevm-redis@kestrel_redis.service",
+            size=42 * MB,
+            connections=5,
+            created_at=NOW - timedelta(days=41),
+            apps=("order-worker",),
+            engine=Engine.REDIS,
+            purpose=Purpose.STORE,
+            memory_limit=256 * MB,
+        ),
+    )
+)
+#: What the databases' own services use, beside what the rig's sample says of the apps.
+DATABASE_USAGE = (
+    UnitUsage("postgresql@18-kestrel_db.service", 2.3, 184 * MB),
+    UnitUsage("nativevm-mongodb@catalog_db.service", 1.1, 231 * MB),
+    UnitUsage("nativevm-redis@kestrel_redis.service", 0.3, 49 * MB),
+)
+
+
+def cleanup_scan(server_id: str) -> CleanupScan:
+    """What a busy server has lying around: some to clear, some to decide on, one in use."""
+    old = [
+        f"{NOW - timedelta(days=days):%Y%m%dT%H%M%SZ}-{sha}"
+        for days, sha in ((26, "c41d0be"), (33, "5ea97f2"), (47, "08b3c6d"))
+    ]
+    return CleanupScan(
+        server_id,
+        DiskUsage("/", "/dev/sda1", total=160 * GB, free=99 * GB, available=91 * GB),
+        (
+            CleanupItem(
+                Cleanup.APT, (Place("", "/var/cache/apt/archives", 412 * MB, 183),)
+            ),
+            CleanupItem(
+                Cleanup.NPM,
+                (
+                    Place("deploy", "/home/deploy/.npm/_cacache", 640 * MB),
+                    Place(
+                        "root",
+                        "/root/.npm/_cacache",
+                        212 * MB,
+                        skipped="In use by npm (PID 48377).",
+                    ),
+                ),
+            ),
+            CleanupItem(
+                Cleanup.BUILDS,
+                (Place("kestrel-api", "/srv/kestrel-api/shared/.cache/uv", 934 * MB),),
+            ),
+            CleanupItem(
+                Cleanup.JOURNAL, (Place("", "/var/log/journal", 1740 * MB, 14),)
+            ),
+            CleanupItem(
+                Cleanup.RELEASES,
+                (
+                    Place(
+                        "kestrel-api",
+                        "/srv/kestrel-api/releases",
+                        1310 * MB,
+                        names=tuple(old),
+                    ),
+                ),
+            ),
+        ),
+    )
 
 
 def main() -> None:
@@ -138,10 +285,11 @@ def main() -> None:
         return real_status(server_id)
 
     async def snapshot(server_id: str):  # type: ignore[no-untyped-def]
-        return sample_snapshot(server_id)
+        return replace(sample_snapshot(server_id), databases=DATABASES)
 
-    async def poll(server_id: str) -> MetricsSample:
-        return sample_metrics(server_id)
+    async def poll(server_id: str, units: tuple[str, ...] = ()) -> MetricsSample:
+        sample = sample_metrics(server_id)
+        return replace(sample, units=(*sample.units, *DATABASE_USAGE))
 
     async def check_dns(server_id: str, names: tuple[str, ...]):  # type: ignore[no-untyped-def]
         return sample_dns()
@@ -154,6 +302,29 @@ def main() -> None:
     services.state.check_dns = check_dns  # type: ignore[method-assign]
     services.state.app_detail = app_detail  # type: ignore[method-assign]
     services.monitoring.poll = poll  # type: ignore[method-assign]
+
+    # The databases: what the server can run, no updates waiting, a password kept for each
+    # and a tunnel open to one, on the port it would have.
+    async def database_updates(server_id: str, *, refresh: bool = False) -> tuple[()]:
+        return ()
+
+    async def database_support(server_id: str) -> Support:
+        return Support(
+            EngineSupport(("8.0",), installed="8.0"), EngineSupport(("8.2",), most_memory=4096)
+        )
+
+    services.databases.updates = database_updates  # type: ignore[method-assign]
+    services.databases.support = database_support  # type: ignore[method-assign]
+    for item in DATABASES.databases:
+        services.credentials.store_database_password(record.id, item.name, "a sample password")
+    tunnels = {"kestrel_db": Tunnel("kestrel_db", 24817, 5433)}
+    services.tunnels.tunnel = lambda _id, name: tunnels.get(name)  # type: ignore[method-assign]
+    services.tunnels.tunnels = lambda _id: tuple(tunnels.values())  # type: ignore[method-assign]
+
+    async def scan(server_id: str) -> CleanupScan:
+        return cleanup_scan(server_id)
+
+    services.cleanup.scan = scan  # type: ignore[method-assign]
 
     for sample in history(record.id):
         services.metrics.append(sample)
@@ -210,7 +381,7 @@ def main() -> None:
         "Fetching https://github.com/kestrel/api.git (main)",
         "  at 4e81d07a3c9f52b6e0d14f8a7c2b95e3d6f01a48 Show delivery estimates",
         "  3 new commits since the running release (9f2c1ab).",
-        "Exporting 4e81d07 to releases/20261106T091512Z-4e81d07",
+        f"Exporting 4e81d07 to releases/{now:%Y%m%dT%H%M%SZ}-4e81d07",
         "$ uv sync --frozen --python 3.12",
         "Using CPython 3.12.12",
         "Creating virtual environment at: .venv",
@@ -271,6 +442,16 @@ def main() -> None:
 
     window.open_app("kestrel-api", "overview")
     grab(window, "app-overview")
+
+    window.go(base.DATABASES)
+    grab(window, "databases")
+
+    window.open_database("kestrel_db")
+    grab(window, "database")
+
+    window.go(base.CLEANUP)
+    settle(1.0)
+    grab(window, "cleanup")
 
     window.go(base.DOMAINS)
     grab(window, "domains")
@@ -338,10 +519,14 @@ def main() -> None:
     except Exception as error:  # noqa: BLE001
         print("deploy capture skipped:", error)
 
-    # The new app wizard's framework grid.
+    # The new app wizard, on its Source step (see the note at the top).
     window.go(base.APPS)
     settle(0.4)
     window.new_app()
+    wizard = window.modals.current
+    wizard.frameworks.select("fastapi")
+    wizard.next()
+    wizard.source.repo.setText("https://github.com/kestrel/search.git")
     grab(window, "new-app")
     window.close()
     settle(0.3)

@@ -17,8 +17,8 @@ export const metadata = {
 <StartHere />
 
 Think of it as a hosting control panel that lives on your laptop instead of on the server. You
-connect a bare Ubuntu or Debian VPS, and Native VM gives you its apps, domains, certificates,
-services, cron jobs, files, live metrics and a terminal, in one window per server.
+connect a bare Ubuntu or Debian VPS, and Native VM gives you its apps, databases, domains,
+certificates, services, cron jobs, files, live metrics and a terminal, in one window per server.
 
 <Screenshot name="overview" caption="A server's Overview: what needs attention first, then live metrics, apps and recent activity." />
 
@@ -32,30 +32,32 @@ services, cron jobs, files, live metrics and a terminal, in one window per serve
   one action, reads JSON and writes JSON, and exits. There is no daemon, no timer and no open port.
 - **The server is the source of truth.** Native VM reads a file again before it changes it, shows
   you the change first, and refuses to write if the server's copy moved in the meantime.
-- **Your apps don't depend on the app.** They run under systemd and restart themselves, and
-  certificates renew from a timer on the server. Closing Native VM, or switching off your laptop,
-  changes nothing on the server.
+- **Your apps don't depend on the app.** They and their databases run under systemd and restart
+  themselves, and certificates renew from a timer on the server. Closing Native VM, or switching off
+  your laptop, changes nothing on the server.
 
 ## What you can do with it
 
 - [Connect servers](/docs/servers) by password or SSH key, through jump hosts, or import them all
   from `~/.ssh/config`.
-- [Create apps](/docs/apps) in Django, FastAPI, Flask, Express, Next.js, Node.js, Go, ASP.NET Core,
-  Spring Boot or as a static site, from Git or a folder on your computer.
+- [Create apps](/docs/apps) in Django, FastAPI, Flask, Express, Next.js, Node.js, Go, Rust, ASP.NET
+  Core, Spring Boot or as a static site, from Git or a folder on your computer.
 - [Deploy and roll back](/docs/deploys) with release-based deploys that check the app answers before
   they count, and put the previous release back when it doesn't.
+- [Make databases](/docs/databases) in PostgreSQL, MongoDB and Redis, private to the server, connect
+  apps to them, and [back them up](/docs/database-backups).
 - [Give apps domains and HTTPS](/docs/domains) with Let's Encrypt, checked against DNS before
   anything is asked of the certificate authority.
 - [Operate the server](/docs/overview): live metrics, [services and logs](/docs/services),
-  [cron jobs](/docs/cron), a [file manager](/docs/files), [terminals](/docs/terminal) and an
-  [uninstaller](/docs/uninstaller).
+  [cron jobs](/docs/cron), a [file manager](/docs/files), [terminals](/docs/terminal),
+  [disk cleanup](/docs/disk-cleanup) and an [uninstaller](/docs/uninstaller).
 
 ## What you need
 
 | For | You need |
 |---|---|
-| **Your computer** | macOS 15 or later on Apple silicon, Windows 10 or 11 (64-bit), or Ubuntu 22.04, 24.04 or Debian 12. Every build is a beta. An internet connection when the app starts, to check your plan and look for a newer version. |
-| **Your account** | A Native VM account from [toolxbd.com](https://www.toolxbd.com/register). The free plan covers two servers. See [Account and plans](/docs/account-and-plans). |
+| **Your computer** | macOS 15 or later on Apple silicon, Windows 10 or 11 (64-bit), or Ubuntu 22.04, 24.04 or Debian 12. An internet connection when the app starts, to check your plan and look for a newer version. |
+| **Your account** | None to try it: without one, Native VM manages one server with one app on it. A free account, made in the app, covers two servers. See [Account and plans](/docs/account-and-plans). |
 | **Your servers** | Ubuntu 22.04 LTS, Ubuntu 24.04 LTS or Debian 12, with SSH access as root with a key, or as a user with a password-less sudo rule. |
 
 ## What it deliberately doesn't do
@@ -64,7 +66,7 @@ Some things are out of scope by design, not missing from a backlog:
 
 - **Email hosting.** Mail servers can be configured over SSH, but deliverability can't be fixed by
   tooling. Use a relay service.
-- **PHP.** Native VM runs Node.js, Python, Go, .NET and Java apps.
+- **PHP.** Native VM runs Node.js, Python, Go, Rust, .NET and Java apps.
 - **Domain registration or transfer.** Buy domains from a registrar, then point them at your server.
 - **Logins for your customers.** A desktop app can't issue web logins; it is a tool for you.
 - **Monitoring while it's closed.** History begins when you connect. Native VM says so on screen

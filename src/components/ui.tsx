@@ -175,7 +175,7 @@ export function Pill({
   className,
 }: {
   children: ReactNode;
-  tone?: "neutral" | "accent" | "pro" | "dark" | "beta";
+  tone?: "neutral" | "accent" | "pro" | "dark";
   className?: string;
 }) {
   return (
@@ -186,8 +186,6 @@ export function Pill({
         tone === "accent" && "bg-accent-100 text-accent-800",
         tone === "pro" && "bg-ink text-white",
         tone === "dark" && "border border-white/15 text-white/70",
-        // The beta label, on the ink bands and the app bar.
-        tone === "beta" && "border border-accent-400/50 bg-accent-400/10 text-accent-400",
         className,
       )}
     >

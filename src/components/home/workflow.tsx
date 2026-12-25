@@ -32,7 +32,8 @@ const steps: Step[] = [
     summary:
       "Pick your framework, point at a Git repository or a folder, and choose where it lives: your own domain, or a preview address to try it first.",
     points: [
-      "Node.js, Python, Go, .NET and Java, each app on the version it needs. Java and .NET projects build right on your server.",
+      "Node.js, Python, Go, Rust, .NET and Java, each app on the version it needs.",
+      "Need a database? Add PostgreSQL, MongoDB or Redis beside it in a few clicks.",
       "Native VM sets up everything the app needs to run, and to restart itself.",
     ],
     screen: "newApp",
@@ -63,7 +64,7 @@ const steps: Step[] = [
     key: "operate",
     title: "Run it day to day",
     summary:
-      "Live logs, restarts, environment variables, scheduled jobs and a terminal, in one window per server.",
+      "Live logs, restarts, environment variables, databases, scheduled jobs and a terminal, in one window per server.",
     points: [
       "Anything that needs you rises to the top of the overview.",
       "You see every change before it's made, and the original is backed up.",

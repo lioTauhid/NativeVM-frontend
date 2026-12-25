@@ -13,7 +13,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Download",
   description:
-    "Download the Native VM beta for macOS, Windows and Linux: one-click deploys to your own servers, with your credentials kept on your computer.",
+    "Download Native VM for macOS, Windows and Linux: one-click deploys to your own servers, with your credentials kept on your computer.",
 };
 
 /** A file's extension as people say it: .dmg, .tar.gz. */
@@ -33,6 +33,14 @@ function releaseDate(published: string | undefined): string | undefined {
   }).format(date);
 }
 
+/** The last step on every system. */
+const firstWindow = (
+  <>
+    Sign in, or choose <strong>Create an account</strong> and make one right there. Just trying it?
+    Choose <strong>Sign in later</strong>.
+  </>
+);
+
 function installSteps(release: Release): { os: string; steps: React.ReactNode[] }[] {
   // Each step names the file as it downloads, and mentions the portable ones only if offered.
   const { dmg, installer, portableZip, deb, portableTarball } = installFiles(release);
@@ -45,21 +53,20 @@ function installSteps(release: Release): { os: string; steps: React.ReactNode[] 
           <strong>Applications</strong>.
         </>,
         <>
-          Open it from Applications. The beta isn&apos;t notarized by Apple yet, so macOS may say it
-          can&apos;t check the app: open <strong>System Settings → Privacy &amp; Security</strong>{" "}
-          and choose <strong>Open Anyway</strong>. You only do this once.
+          Open it from Applications. Native VM isn&apos;t notarized by Apple yet, so macOS may say
+          it can&apos;t check the app: open{" "}
+          <strong>System Settings → Privacy &amp; Security</strong> and choose{" "}
+          <strong>Open Anyway</strong>. You only do this once.
         </>,
-        <>
-          Sign in with your Native VM account, or choose <strong>Create an account</strong>.
-        </>,
+        firstWindow,
       ],
     },
     {
       os: "Windows",
       steps: [
         <>
-          Run <code>{installer}</code>. It installs for your user with no administrator prompt;
-          the installer also offers <strong>all users</strong>.
+          Run <code>{installer}</code> and accept the licence agreement. It installs for your user
+          with no administrator prompt; the installer also offers <strong>all users</strong>.
         </>,
         ...(portableZip
           ? [
@@ -68,9 +75,7 @@ function installSteps(release: Release): { os: string; steps: React.ReactNode[] 
               </>,
             ]
           : []),
-        <>
-          Sign in with your Native VM account, or choose <strong>Create an account</strong>.
-        </>,
+        firstWindow,
       ],
     },
     {
@@ -89,38 +94,48 @@ function installSteps(release: Release): { os: string; steps: React.ReactNode[] 
             </>
           ) : null}
         </>,
-        <>
-          Sign in with your Native VM account, or choose <strong>Create an account</strong>.
-        </>,
+        firstWindow,
       ],
     },
   ];
 }
 
 const highlights = [
-  "Free plan with a Native VM account",
-  "Your credentials stay on your computer",
+  "No account needed to try it",
+  "Free plan to start",
   "One-click deploys from Git",
+  "PostgreSQL, MongoDB and Redis",
+  "Your credentials stay on your computer",
   "No agent or panel on your servers",
 ];
 
-const releaseNotes = [
-  "Native VM for macOS, Windows and Linux, in beta.",
-  "Connect Ubuntu 22.04, 24.04 and Debian 12 servers with a key or a password, or import the ones you already use.",
-  "A New app wizard for Django, FastAPI, Flask, Express, Next.js, Node.js, static sites, Go, ASP.NET Core, Spring Boot and OpenClaw, from Git or a folder on your computer.",
-  "Spring Boot and ASP.NET Core projects built on your server from their source, with your application.yml or appsettings.json uploaded beside them.",
-  "Saved passwords and tokens encrypted on your computer, with no master password or system prompts, and kept across updates and reinstalls.",
-  "One-click Deploy of your branch's newest commit, exactly as the repository has it, checked before it goes live and put back automatically if it doesn't start.",
-  "One-click rollback to any of the last five releases.",
-  "Domains and free HTTPS certificates that renew on their own.",
-  "Live metrics, services and logs, scheduled jobs, a file manager, terminals and Live Monitor.",
-  "Windows that fit a small laptop screen, down to 960 × 540.",
-  "An Uninstaller that shows exactly what it will remove before it removes it.",
-];
+/**
+ * What a version brought, named by that version and not by the one on offer: the site can be
+ * built before the version it describes is on GitHub, or after a later one is.
+ */
+const whatsNew = {
+  version: "1.1",
+  since: "0.10",
+  notes: [
+    "Databases: make PostgreSQL, MongoDB or Redis on your server in a few clicks, private to it, each with a page of its own.",
+    "Connect a database to an app: Native VM fills in the settings its framework reads, and shows you the change first.",
+    "Open a database from your computer, in pgAdmin, DBeaver, MongoDB Compass or Redis Insight, through Native VM's own connection.",
+    "Back a database up, save the backup to your computer, and restore it on the same server or another one.",
+    "Disk cleanup, on Pro: see what takes up space that nothing uses, and choose what goes.",
+    "Try Native VM without an account, or create one inside the app.",
+    "Rust apps, run as the program you built, like Go.",
+    "A Deploy button beside every app, on the Overview, in Apps and in Services.",
+    "The CPU and memory each app is using, wherever apps are listed.",
+    "Disconnect from one server and keep the others open.",
+    "More quick commands in the terminal, for disk space, memory, ports, services and logs.",
+    "Big folders deleted in seconds, even if the connection drops halfway.",
+    "Safer downloads: a file name from a server can't put a file outside the folder you choose.",
+  ],
+};
 
 export default async function DownloadPage() {
   const release = await getRelease();
-  const { version, channel, url, published, platforms } = release;
+  const { version, url, published, platforms } = release;
   const released = releaseDate(published);
 
   return (
@@ -136,14 +151,14 @@ export default async function DownloadPage() {
         <Container className="grid items-center gap-12 py-20 sm:py-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
           <div>
             <p className="kicker flex items-center gap-2 text-accent-400">
-              <Mark tone="busy" /> {channel} · Version {version}
+              <Mark tone="busy" /> Version {version}
             </p>
             <h1 className="font-wide animate-rise mt-5 text-[clamp(2.75rem,6vw,4.75rem)] leading-[0.98] font-extrabold tracking-[-0.035em]">
               Get Native VM
             </h1>
             <p className="animate-rise mt-6 max-w-xl text-lg leading-relaxed text-white/65 [animation-delay:100ms]">
-              One app for every server you run, now in beta on macOS, Windows and Linux. Install it,
-              sign in with your Native VM account, and connect your first server.
+              One app for every server you run, on macOS, Windows and Linux. Install it, open it and
+              connect your first server. You can make an account later.
             </p>
             <ul className="animate-rise mt-8 grid gap-3 text-[15px] text-white/70 [animation-delay:180ms] sm:grid-cols-2">
               {highlights.map((item) => (
@@ -154,7 +169,7 @@ export default async function DownloadPage() {
             </ul>
           </div>
           <div className="animate-rise [animation-delay:240ms]">
-            <RecommendedDownload platforms={platforms} version={version} channel={channel} />
+            <RecommendedDownload platforms={platforms} version={version} />
           </div>
         </Container>
       </section>
@@ -200,11 +215,7 @@ export default async function DownloadPage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <OsBadge os={item.os} />
-                    {item.available ? (
-                      <Pill tone="accent">{channel}</Pill>
-                    ) : (
-                      <Pill tone="neutral">Not yet</Pill>
-                    )}
+                    {item.available ? null : <Pill tone="neutral">Not yet</Pill>}
                   </div>
                   <h3 className="mt-5 text-xl font-bold tracking-[-0.01em]">{item.os}</h3>
                   <p className="kicker mt-1">{item.chip}</p>
@@ -248,23 +259,6 @@ export default async function DownloadPage() {
                 </article>
               );
             })}
-          </div>
-
-          <div className="reveal mt-8 flex flex-col gap-3 border border-accent/30 bg-accent-100/70 p-5 sm:flex-row sm:items-center sm:gap-5 sm:p-6">
-            <Pill tone="accent" className="self-start sm:self-auto">
-              {channel}
-            </Pill>
-            <p className="text-[15px] leading-relaxed text-neutral-700">
-              Every build of Native VM is a beta. It&apos;s in active development, so expect regular
-              updates and the occasional rough edge. Found one? Write to{" "}
-              <a
-                href={`mailto:${site.contact.email}`}
-                className="font-semibold text-accent-700 underline underline-offset-4 hover:text-ink"
-              >
-                {site.contact.email}
-              </a>
-              .
-            </p>
           </div>
         </Container>
       </section>
@@ -314,9 +308,8 @@ export default async function DownloadPage() {
               ))}
             </ul>
             <p className="mt-5 text-sm leading-relaxed text-neutral-600">
-              An internet connection when the app starts: it checks your plan with your Native VM
-              account, and looks for a newer version. On macOS, the app is about 160 MB to download
-              and 420 MB installed.
+              An internet connection when the app starts: it checks your plan, if you&apos;re signed
+              in, and looks for a newer version. Installed, it takes up to about 500 MB of disk space.
             </p>
           </div>
           <div className="reveal border border-ink/12 bg-white p-7 sm:p-9">
@@ -344,8 +337,8 @@ export default async function DownloadPage() {
               <li className="flex gap-3">
                 <Check className="mt-1 size-4 shrink-0 text-accent" aria-hidden />
                 <span>
-                  Internet access from the server, for packages, runtimes and certificates. For
-                  HTTPS, a domain pointed at it and port 80 open.
+                  Internet access from the server, for packages, runtimes, databases and
+                  certificates. For HTTPS, a domain pointed at it and port 80 open.
                 </span>
               </li>
             </ul>
@@ -368,8 +361,8 @@ export default async function DownloadPage() {
             </h2>
             <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-neutral-700">
               <p>
-                Native VM looks for a newer version each time it starts, once you&apos;ve signed
-                in. When one is out, it tells you over the Servers window:{" "}
+                Native VM looks for a newer version each time it starts, as the Servers window
+                opens. When one is out, it tells you there:{" "}
                 <strong className="text-ink">Download</strong> opens the release, and{" "}
                 <strong className="text-ink">Not now</strong> waits until the next launch. To look
                 yourself, click the Native VM logo at the top left of any window to open{" "}
@@ -384,7 +377,7 @@ export default async function DownloadPage() {
                 once more.
               </p>
               <p>
-                Questions about a release? Write to{" "}
+                Questions about a release, or something not right? Write to{" "}
                 <a
                   href={`mailto:${site.contact.email}`}
                   className="font-semibold text-accent-700 underline underline-offset-4"
@@ -398,12 +391,12 @@ export default async function DownloadPage() {
           <div className="reveal border-t-2 border-ink pt-6">
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h3 className="font-wide text-2xl font-extrabold tracking-[-0.02em]">
-                What&apos;s in {version}
+                What&apos;s new in {whatsNew.version}
               </h3>
-              <Pill tone="accent">{channel}</Pill>
+              <p className="text-[15px] text-neutral-600">Since {whatsNew.since}</p>
             </div>
             <ul className="mt-6 space-y-3.5">
-              {releaseNotes.map((note) => (
+              {whatsNew.notes.map((note) => (
                 <li key={note} className="flex gap-3 text-[15px] leading-relaxed text-neutral-700">
                   <span aria-hidden className="mt-2 size-1.5 shrink-0 bg-accent" />
                   {note}

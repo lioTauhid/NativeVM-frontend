@@ -37,8 +37,6 @@ export type Platform = {
 
 export type Release = {
   version: string;
-  /** Every build is a beta until 1.0. */
-  channel: typeof channel;
   /** The release's page on GitHub: its notes and every file. */
   url: string;
   /** When it was published, as an ISO 8601 time, when known. */
@@ -56,9 +54,7 @@ export const releasesPage = `https://github.com/${releaseRepository}/releases`;
  * The version pages show if GitHub can't be reached while the site builds. Their
  * downloads then open the latest release on GitHub, so they still work.
  */
-export const fallbackVersion = "0.8.0";
-
-export const channel = "Beta";
+export const fallbackVersion = "1.1.0";
 
 /** The systems Native VM runs on, in the order the site lists them. */
 export const desktopSystems: OperatingSystem[] = ["macOS", "Windows", "Linux"];

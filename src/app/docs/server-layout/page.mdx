@@ -30,11 +30,28 @@ export const metadata = {
 | `/var/backups/nativevm/<time>/` | A copy of every file Native VM overwrote or deleted, under its original path. |
 | `~/.nativevm-uploads/` | In the SSH user's home: uploads waiting to be unpacked. Each is removed after use. |
 
+### Databases
+
+Only on a server where you've made a [database](/docs/databases):
+
+| Path | What it is |
+|---|---|
+| `/var/lib/nativevm/databases/` | Native VM's record of each database it made. |
+| `/var/lib/postgresql/<version>/<name>/` | A PostgreSQL's data, where Debian and Ubuntu keep it. Its settings are in `/etc/postgresql/<version>/<name>/`. |
+| `/var/lib/nativevm/mongodb/<name>/` | A MongoDB's data, settings and administrator key. |
+| `/var/lib/nativevm/redis/<name>/` | A Redis's data and settings. |
+| `/var/backups/nativevm/databases/<name>/` | Its [backups](/docs/database-backups), readable only by root. They stay when the database is removed. |
+| `/etc/apt/sources.list.d/` | The project's own package source: `pgdg.sources`, `nativevm-mongodb-<version>.sources` or `nativevm-redis.sources`. The keys are `nativevm-*.asc` in `/etc/apt/keyrings/`. |
+| `/etc/apt/preferences.d/nativevm-redis.pref` | Keeps apt on the Redis version Native VM installed. |
+
+`<name>` is the database's, or that of the one it shares its PostgreSQL or MongoDB with.
+
 ## Accounts
 
 | Account | What it is |
 |---|---|
 | `app-<name>` | One unprivileged account and group per app. nginx's account joins the group so it can reach the app's socket. |
+| `postgres`, `mongodb`, `redis` | What the databases run as. Their packages make them, not Native VM. |
 
 ## systemd units
 
@@ -43,6 +60,9 @@ export const metadata = {
 | `<app>.service` | An app's service. |
 | `nativevm-cron-<name>.service` and `.timer` | A cron job: one run of the command, and the timer that starts it. |
 | `nativevm-certbot-renew.timer` | Certificate renewal, installed only when the server has no renewal timer of its own. |
+| `postgresql@<version>-<name>.service` | A PostgreSQL. The unit is Debian's and Ubuntu's own. |
+| `nativevm-mongodb@<name>.service` | A MongoDB. |
+| `nativevm-redis@<name>.service` | A Redis. |
 
 Files Native VM manages start with the line `# Managed by Native VM.`, and it only ever deletes files
 that do.
@@ -57,12 +77,13 @@ that do.
 ## Firewall
 
 A preview port gets a ufw rule commented `nativevm preview <app>`. Native VM removes only rules that
-carry its own comment, and never touches the port SSH arrives on.
+carry its own comment, and never touches the port SSH arrives on. A database gets no rule: nothing
+outside the server connects to it.
 
 ## On your computer
 
 | What | Where |
 |---|---|
 | Saved servers, trusted host keys, session metrics | The data folder: `~/Library/Application Support/nativevm/Native VM` on macOS, `%LOCALAPPDATA%\nativevm\Native VM` on Windows, `~/.local/share/nativevm/Native VM` on Linux |
-| Passwords, passphrases, Git tokens and your session | `credentials.sqlite3` in the data folder, encrypted, and this computer's half of its key in `credentials.key` beside it. See [Credentials](/docs/credentials). |
+| Passwords, passphrases, Git tokens, database passwords and your session | `credentials.sqlite3` in the data folder, encrypted, and this computer's half of its key in `credentials.key` beside it. See [Credentials](/docs/credentials). |
 | Your private keys | Where they already are. Native VM stores their path, never a copy. |

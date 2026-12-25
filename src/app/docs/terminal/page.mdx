@@ -1,7 +1,7 @@
 export const metadata = {
   title: "Terminal and Live Monitor",
   description:
-    "Terminal tabs on one SSH connection: copy and paste, resizing, scrollback and reconnecting. Live Monitor runs htop on the server while you watch.",
+    "Terminal tabs on one SSH connection: quick commands, copy and paste, resizing, scrollback and reconnecting. Live Monitor runs htop on the server while you watch.",
 };
 
 <p className="kicker">Operating a server</p>
@@ -30,6 +30,20 @@ either mode. Under the tabs, Native VM spells out the connection you're on, such
   for it.
 - **Works offline.** Everything the terminal needs ships inside the app; nothing is loaded from the
   internet.
+
+### Quick commands
+
+Beside the terminal is a list of what people type on a server all day. Click one and it runs in the
+current tab, as if you had typed it:
+
+- **Everyday**: where you are, the files there, your apps' folder, recent commands.
+- **Server**: disk space, folder sizes, memory, load, the busiest processes, addresses, listening ports,
+  available updates.
+- **Services and logs**: nginx's status and its recent errors, services running and failed, recent system
+  errors.
+
+None of them changes anything on the server, so there's nothing to be careful about. In a narrow window
+the list folds away; the button at the end of the tab strip brings it back.
 
 ### When the connection drops
 
